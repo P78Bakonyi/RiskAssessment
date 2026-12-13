@@ -129,7 +129,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 8px 6px;
+      padding: 9px 6px;
       border-bottom: 1px solid #f1f5f9;
       cursor: pointer;
     }
@@ -287,7 +287,7 @@
 <header>
   <div>
     <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Jogszabályok: Helyi alapverzió (v2026.2.1)</div>
+    <div class="sync-bar" id="syncStatus">Verzió: v2026.3.0 (Kész a használatra)</div>
   </div>
   <button class="btn-sync" type="button" onclick="syncRules()">↻ Szinkronizálás</button>
 </header>
@@ -327,55 +327,55 @@
     <h2><span><span class="step-badge">1. LÉPÉS</span>Kockázatfelmérés (Veszélyeztetettség)</span> <span id="scoreBadge" style="font-size:13px;">0 pont</span></h2>
 
     <div class="group-title group-red">Kritikus életveszély-indikátorok (+3 pont / tétel – Vörös zászló)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fojtogatás, nyak szorongatása vagy légzés akadályozása" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fojtogatás, nyak szorongatása vagy légzés akadályozása" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Fojtogatás, nyak szorongatása vagy légzés akadályozása<span class="check-sub">Kiemelt életveszély-indikátor, külsérelmi nyom hiányában is</span></span>
       <span class="pts pts-3">+3 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fegyver vagy élet kioltására alkalmas eszköz használata / fenyegetése" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fegyver vagy élet kioltására alkalmas eszköz használata / fenyegetése" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Fegyver vagy élet kioltására alkalmas veszélyes eszköz használata / azzal való fenyegetés<span class="check-sub">Lőfegyver, szúró-vágó eszköz, súlyos tárgy dobása vagy kilátásba helyezése</span></span>
       <span class="pts pts-3">+3 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Megöléssel, súlyos csonkítással vagy kiterjesztett öngyilkossággal való fenyegetés" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Megöléssel, súlyos csonkítással vagy kiterjesztett öngyilkossággal való fenyegetés" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Megöléssel vagy öngyilkossággal való fenyegetőzés<span class="check-sub">Sértett, gyermekek vagy saját maga ellen irányuló halálos fenyegetés</span></span>
       <span class="pts pts-3">+3 p</span>
     </label>
 
     <div class="group-title group-amber">Kiemelt eszkalációs és sérülékenységi tényezők (+2 pont / tétel)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Különválás, válás vagy kapcsolat megszakítása folyamatban / közelmúltban" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Különválás, válás vagy kapcsolat megszakítása folyamatban / közelmúltban" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Különválás, válás vagy a kapcsolat lezárása folyamatban / közelmúltban<span class="check-sub">A bántalmazó kontrollvesztése miatt statisztikailag kiemelt kockázati időszak</span></span>
       <span class="pts pts-2">+2 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)<span class="check-sub">Rövidebb időközönként, durvább módon elkövetett bántalmazások</span></span>
       <span class="pts pts-2">+2 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Korábbi fizikai bántalmazás(ok) vagy rendőri intézkedés" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Korábbi fizikai bántalmazás(ok) vagy rendőri intézkedés" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Korábbi fizikai vagy súlyos lelki bántalmazás(ok) előzménye<span class="check-sub">Akkor is releváns, ha korábban nem indult eljárás vagy nem készült látlelet</span></span>
       <span class="pts pts-2">+2 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Várandósság, csecsemő vagy kiszolgáltatott személy érintettsége" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Várandósság, csecsemő vagy kiszolgáltatott személy érintettsége" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Várandósság, csecsemő, kisgyermek vagy idős/beteg hozzátartozó érintettsége<span class="check-sub">Fokozott testi és lelki sérülékenység</span></span>
       <span class="pts pts-2">+2 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Szexuális erőszak, kényszerítés vagy személyi szabadság korlátozása" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Szexuális erőszak, kényszerítés vagy személyi szabadság korlátozása" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Szexuális kényszerítés vagy személyi szabadság korlátozása<span class="check-sub">Bezárás, mozgás akadályozása, telefon/kulcs elvétele</span></span>
       <span class="pts pts-2">+2 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Zaklatás, követés vagy korábbi távoltartás megszegése" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Zaklatás, követés vagy korábbi távoltartás megszegése" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Folyamatos zaklatás, megfigyelés, követés vagy távoltartás megszegése<span class="check-sub">Hívásokkal, üzenetekkel vagy személyes megjelenéssel történő háborgatás</span></span>
       <span class="pts pts-2">+2 p</span>
     </label>
 
     <div class="group-title group-blue">Háttér- és kockázatnövelő tényezők (+1 pont / tétel)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Alkohol-, kábítószer-függőség vagy kezeletlen pszichiátriai probléma" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Alkohol-, kábítószer-függőség vagy kezeletlen pszichiátriai probléma" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Alkohol-, szerhasználat vagy kezeletlen pszichés zavar a bántalmazónál<span class="check-sub">Akut ittas/bódult állapot vagy tartós függőség</span></span>
       <span class="pts">+1 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett elszigetelése (izoláció) és anyagi függőségben tartása" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett elszigetelése (izoláció) és anyagi függőségben tartása" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Sértett elszigetelése a családtól/barátoktól vagy anyagi ellehetetlenítése<span class="check-sub">Pénz, iratok elvétele, munkavégzés vagy kapcsolattartás tiltása</span></span>
       <span class="pts">+1 p</span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett saját, súlyos szubjektív félelme a további bántalmazástól" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett saját, súlyos szubjektív félelme a további bántalmazástól" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Sértett kifejezett félelme a további bántalmazástól vagy bosszútól<span class="check-sub">A sértett saját veszélyérzete fontos kiegészítő indikátor</span></span>
       <span class="pts">+1 p</span>
     </label>
@@ -386,36 +386,36 @@
     <h2><span><span class="step-badge">2. LÉPÉS</span>Jogi feltételek & Helyszíni körülmények</span></h2>
 
     <div class="group-title group-blue">A) Személyi hatály és tényállási elemek (Hketv. & Btk. 212/A. §)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relNarrow" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relNarrow" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Btk. 212/A. § szerinti szűkebb kapcsolati kör fennáll<span class="check-sub">Házastárs, volt házastárs, élettárs, volt élettárs, közös gyermek szülője (együttélés nélkül is!), illetve együtt élő hozzátartozó</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relBroad" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relBroad" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Hketv. szerinti tágabb hozzátartozói viszony fennáll (távoltartáshoz)<span class="check-sub">Egyeneságbeli rokon, testvér, örökbefogadó/nevelőszülő, gyám, gondnok stb.</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="isRegular" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="isRegular" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Rendszeresség megállapítható (legalább 2 alkalom)<span class="check-sub">A mostani esemény mellett legalább egy korábbi bántalmazó/megalázó magatartás is történt</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPhysical" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPhysical" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Tettleges bántalmazás / testi sértés / súlyos fenyegetés történt (most vagy korábban)<span class="check-sub">Rendszeresség esetén a Btk. 212/A. § (2) bek. szerinti hivatalból üldözendő minősített esetet alapozhatja meg</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPsychEcon" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPsychEcon" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Emberi méltóságot súlyosan sértő, megalázó vagy gazdasági erőszak történt<span class="check-sub">Tettlegesség nélküli rendszeres elkövetésnél Btk. 212/A. § (1) bek. – magánindítványra büntetendő</span></span>
     </label>
 
     <div class="group-title group-amber">B) Speciális helyszíni körülmények és bizonyítási szempontok</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasMinors" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasMinors" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Kiskorú gyermek(ek) érintettek a családban<span class="check-sub">Jelen voltak, hallották az eseményt, vagy a szülők közötti súlyos konfliktus veszélyezteti őket (Gyvt. 17. §)</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="mutualClaims" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="mutualClaims" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">„Szó áll szemben szóval” / Kölcsönös vádaskodás a felek között<span class="check-sub">Nincs független szemtanú, mindkét fél a másikat jelöli meg támadóként</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="delayedScene" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="delayedScene" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Az elkövetési helyszín (lakás) azonnali megtekintése akadályozott / halasztott<span class="check-sub">Pl. feleket a lakástól távol vonták intézkedés alá, vagy létszámhiány miatt utólagos szemle szükséges</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="primaryAggressor" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="primaryAggressor" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Elsődleges agresszor azonosítható a körülményekből<span class="check-sub">Kezdeményező fellépés (felkeresés, követés), erőfölény, korábbi előélet vagy tárgyi nyomok ellentmondásai alapján</span></span>
     </label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="intoxicated" />
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="intoxicated" onchange="updateAnalysis()" onclick="updateAnalysis()" />
       <span class="check-text">Ittas vagy bódult állapot észlelhető (egyik vagy mindkét félnél)<span class="check-sub">Alkoholszondás ellenőrzés és a szavahihetőség/járművezetés vizsgálata szükséges</span></span>
     </label>
 
@@ -458,7 +458,7 @@
 
 <script>
   var currentRules = {
-    version: "2026.2.1",
+    version: "2026.3.0",
     last_updated: "2026-12-13",
     rules: {
       imt_hours: 72,
@@ -476,9 +476,26 @@
     ]
   };
 
+  function clearOldServiceWorkers() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        for (var i = 0; i < regs.length; i++) {
+          regs[i].unregister();
+        }
+      });
+    }
+    if ("caches" in window) {
+      caches.keys().then(function(keys) {
+        for (var i = 0; i < keys.length; i++) {
+          caches.delete(keys[i]);
+        }
+      });
+    }
+  }
+
   function loadStoredRules() {
     try {
-      var saved = localStorage.getItem("kockazat_rules_v2");
+      var saved = localStorage.getItem("kockazat_rules_v3");
       if (saved) {
         currentRules = JSON.parse(saved);
         document.getElementById("syncStatus").textContent =
@@ -498,7 +515,7 @@
       })
       .then(function(data) {
         currentRules = data;
-        localStorage.setItem("kockazat_rules_v2", JSON.stringify(data));
+        localStorage.setItem("kockazat_rules_v3", JSON.stringify(data));
         statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
         renderRefs();
         updateAnalysis();
@@ -704,30 +721,15 @@
   }
 
   function resetForm() {
-    if (!confirm("Biztosan törlöd az összes bejelölt adatot?")) return;
     var cbs = document.querySelectorAll('input[type="checkbox"]');
     for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
     var inputs = document.querySelectorAll('input[type="text"], textarea');
     for (var j = 0; j < inputs.length; j++) inputs[j].value = "";
     updateAnalysis();
+    window.scrollTo(0, 0);
   }
 
-  document.addEventListener("change", function(e) {
-    if (e.target && e.target.type === "checkbox") {
-      updateAnalysis();
-    }
-  });
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.type === "checkbox") {
-      setTimeout(updateAnalysis, 10);
-    }
-  });
-
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function() {});
-  }
-
+  clearOldServiceWorkers();
   loadStoredRules();
   updateAnalysis();
 </script>
