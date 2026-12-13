@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kockázatfelmérő & Intézkedési Terv (v2026.10.0)</title>
+  <title>Kockázatelemző & Intézkedési Terv (v2026.11.0)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a8a" />
   <style>
@@ -68,10 +68,7 @@
       border-radius: 99px;
       margin-right: 6px;
     }
-    .meta-block { margin-bottom: 12px; }
-    .meta-block label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    .req { color: #dc2626; font-weight: bold; }
-    input[type="text"], input[type="datetime-local"], select, textarea {
+    textarea {
       width: 100%;
       padding: 10px 10px;
       border: 1px solid #cbd5e1;
@@ -81,33 +78,6 @@
       background: white;
       color: #0f172a;
     }
-    .date-picker-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .btn-cal {
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: #1e3a8a;
-      border-radius: 6px;
-      padding: 9px 12px;
-      font-size: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .addr-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    @media (max-width: 520px) {
-      .addr-grid-2 { grid-template-columns: 1fr; }
-    }
-    .addr-status { font-size: 12px; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #f8fafc; color: #475569; }
-    .addr-status.error { background: #fef2f2; color: #dc2626; font-weight: 600; }
-    .addr-status.ok { background: #f0fdf4; color: #15803d; font-weight: 600; }
     .group-title {
       font-size: 13px;
       font-weight: 700;
@@ -195,7 +165,7 @@
 
     @media print {
       body { background: white; font-size: 11pt; }
-      header, .actions-bar, .no-print, .btn-cal { display: none !important; }
+      header, .actions-bar, .no-print { display: none !important; }
       .print-only { display: block !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { box-shadow: none; border: 1px solid #94a3b8; padding: 10px 12px; margin-bottom: 10px; break-inside: avoid; }
@@ -212,7 +182,7 @@
         margin-top: 2px;
         flex-shrink: 0;
       }
-      input[type="text"], input[type="datetime-local"], select, textarea {
+      textarea {
         border: none;
         border-bottom: 1px dotted #000;
         border-radius: 0;
@@ -227,8 +197,8 @@
 
 <header>
   <div>
-    <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Verzió: v2026.10.0 (Betöltés...)</div>
+    <h1>Helyszíni Kockázatelemző & Intézkedési Terv</h1>
+    <div class="sync-bar" id="syncStatus">Verzió: v2026.11.0 (Betöltés...)</div>
   </div>
   <button class="btn-sync" type="button" onclick="syncRules()">↻ Szinkronizálás</button>
 </header>
@@ -240,65 +210,9 @@
     <div style="font-size:9.5pt;">Hozzátartozók közötti erőszak (2009. évi LXXII. tv.) és Kapcsolati erőszak (Btk. 212/A. §) vizsgálatához</div>
   </div>
 
-  <!-- ÜGYADATOK -->
+  <!-- 1. LÉPÉS: KOCKÁZATELEMZÉS (VESZÉLYEZTETETTSÉG) -->
   <div class="card">
-    <h2>Alapadatok (Helyszíni rögzítés)</h2>
-
-    <div class="meta-block">
-      <label>Ügyszám / Robotzsaru iktatószám</label>
-      <input type="text" id="caseId" placeholder="pl. 14000/1234/2026.bü." />
-    </div>
-
-    <div class="meta-block">
-      <label>Intézkedés dátuma és pontos ideje (Kattintson a naptár ikonra) <span class="req">*</span></label>
-      <div class="date-picker-row">
-        <input type="datetime-local" id="caseDateTime" onchange="validateAddress()" />
-        <button type="button" class="btn-cal no-print" onclick="openDatePicker()" title="Naptár megnyitása">📅</button>
-      </div>
-    </div>
-
-    <div class="meta-block">
-      <label>Helyszín kiválasztása (Csak választható opciók) <span class="req">*</span></label>
-      <div class="addr-grid-2">
-        <div>
-          <label>1. Irányítószám <span class="req">*</span></label>
-          <select id="selZip" onchange="onZipChange()">
-            <option value="">-- Válasszon irányítószámot --</option>
-          </select>
-        </div>
-        <div>
-          <label>2. Település <span class="req">*</span></label>
-          <select id="selCity" onchange="onCityChange()">
-            <option value="">-- Előbb válasszon ir. számot --</option>
-          </select>
-        </div>
-      </div>
-      <div class="addr-grid-2">
-        <div>
-          <label>3. Közterület / Utca <span class="req">*</span></label>
-          <select id="selStreet" onchange="validateAddress()">
-            <option value="">-- Válasszon közterületet --</option>
-          </select>
-        </div>
-        <div>
-          <label>4. Házszám (opcionális)</label>
-          <select id="selHouseNum" onchange="validateAddress()">
-            <option value="">-- Nincs / Nem kötelező --</option>
-          </select>
-        </div>
-      </div>
-      <div class="addr-status" id="addrStatus">Kötelező mezők (*): Irányítószám, Település, Közterület.</div>
-    </div>
-
-    <div class="meta-block" style="margin-bottom:0;">
-      <label>Intézkedő rendőr(ök)</label>
-      <input type="text" id="officerName" placeholder="Rendfokozat, név, szolg. ig. sz." />
-    </div>
-  </div>
-
-  <!-- 1. LÉPÉS: KOCKÁZATFELMÉRÉS -->
-  <div class="card">
-    <h2><span><span class="step-badge">1. LÉPÉS</span>Kockázatfelmérés (Veszélyeztetettség)</span> <span id="scoreBadge" style="font-size:13px;">0 pont</span></h2>
+    <h2><span><span class="step-badge">1. LÉPÉS</span>Kockázatelemzés (Veszélyeztetettség)</span> <span id="scoreBadge" style="font-size:13px;">0 pont</span></h2>
 
     <div class="group-title group-red">Kritikus életveszély-indikátorok (+3 pont / tétel – Vörös zászló)</div>
     <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fojtogatás, nyak szorongatása vagy légzés akadályozása" onchange="recalc()" /><span class="check-text">Fojtogatás, nyak szorongatása vagy légzés akadályozása<span class="check-sub">Kiemelt életveszély-indikátor, külsérelmi nyom hiányában is</span></span><span class="pts pts-3">+3 p</span></label>
@@ -319,7 +233,7 @@
     <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett saját, súlyos szubjektív félelme a további bántalmazástól" onchange="recalc()" /><span class="check-text">Sértett kifejezett félelme a további bántalmazástól vagy bosszútól<span class="check-sub">A sértett saját veszélyérzete fontos kiegészítő indikátor</span></span><span class="pts">+1 p</span></label>
   </div>
 
-  <!-- 2. LÉPÉS -->
+  <!-- 2. LÉPÉS: JOGI FELTÉTELEK ÉS HELYSZÍNI KÖRÜLMÉNYEK -->
   <div class="card">
     <h2><span><span class="step-badge">2. LÉPÉS</span>Jogi feltételek & Helyszíni körülmények</span></h2>
 
@@ -338,12 +252,12 @@
     <label class="check-item"><span class="print-box"></span><input type="checkbox" id="intoxicated" onchange="recalc()" /><span class="check-text">Ittas vagy bódult állapot észlelhető (egyik vagy mindkét félnél)<span class="check-sub">Alkoholszondás ellenőrzés és a szavahihetőség/járművezetés vizsgálata szükséges</span></span></label>
 
     <div style="margin-top: 12px;">
-      <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Helyszíni tárgyi nyomok, ellentmondások, megjegyzések rögzítése:</label>
+      <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Helyszíni tárgyi nyomok, ellentmondások, megjegyzések rögzítése (opcionális):</label>
       <textarea id="notes" rows="3" placeholder="Pl. sérülések helye, tárgyak elhelyezkedése, 112-es hívás körülményei, szonda eredménye, gyermekek jelenlegi tartózkodási helye..."></textarea>
     </div>
   </div>
 
-  <!-- 3. LÉPÉS -->
+  <!-- 3. LÉPÉS: INTÉZKEDÉSI TERV -->
   <div class="card">
     <h2><span><span class="step-badge">3. LÉPÉS</span>Javasolt Intézkedési Terv & Jogi Minősítés</span></h2>
 
@@ -376,7 +290,7 @@
 
 <script>
   var currentRules = {
-    version: "2026.10.0",
+    version: "2026.11.0",
     last_updated: "2026-12-13",
     rules: {
       imt_hours: 72,
@@ -393,204 +307,6 @@
       { title: "1997. évi XXXI. törvény (Gyvt. 17. §)", url: "https://njt.jog.gov.hu/jogszabaly/1997-31-00-00" }
     ]
   };
-
-  var zipCatalog = [
-    { zip: "7530", cities: ["Kadarkút", "Hedrehely", "Hencse", "Kőkút", "Visnye"] },
-    { zip: "7400", cities: ["Kaposvár"] },
-    { zip: "7500", cities: ["Nagyatád", "Kutas", "Lábod", "Rinyabesenyő"] },
-    { zip: "7570", cities: ["Barcs", "Csokonyavisonta", "Darány", "Drávatamási"] },
-    { zip: "8700", cities: ["Marcali", "Kelevíz", "Mesztegnyő", "Tapsony"] },
-    { zip: "8600", cities: ["Siófok", "Balatonszabadi", "Ságvár"] },
-    { zip: "8630", cities: ["Balatonboglár", "Szőlősgyörök"] },
-    { zip: "8640", cities: ["Fonyód", "Ordacsehi"] },
-    { zip: "7251", cities: ["Kapospula"] },
-    { zip: "7200", cities: ["Dombóvár", "Attala", "Csibrák"] },
-    { zip: "7621", cities: ["Pécs (Belváros)"] },
-    { zip: "7632", cities: ["Pécs (Kertváros)"] },
-    { zip: "7900", cities: ["Szigetvár", "Botykapeterd", "Hobol", "Mozsgó"] },
-    { zip: "1051", cities: ["Budapest V. kerület"] },
-    { zip: "1111", cities: ["Budapest XI. kerület"] },
-    { zip: "1132", cities: ["Budapest XIII. kerület"] },
-    { zip: "4024", cities: ["Debrecen"] },
-    { zip: "6720", cities: ["Szeged"] },
-    { zip: "3525", cities: ["Miskolc"] },
-    { zip: "9021", cities: ["Győr"] }
-  ];
-
-  var commonStreets = [
-    "Petőfi Sándor utca", "Kossuth Lajos utca", "Rákóczi Ferenc utca", "Ady Endre utca",
-    "Arany János utca", "Széchenyi István utca", "Dózsa György utca", "Béke utca",
-    "Fő utca", "József Attila utca", "Táncsics Mihály utca", "Deák Ferenc utca",
-    "Zrínyi Miklós utca", "Bartók Béla utca", "Hunor utca", "Móricz Zsigmond utca",
-    "Vasút utca", "Árpád utca", "Ifjúság utca", "Szabadság tér", "Hősök tere",
-    "Külterület / Tanya", "Fő tér", "Vörösmarty Mihály utca", "Bercsényi utca"
-  ];
-
-  function openDatePicker() {
-    var el = document.getElementById("caseDateTime");
-    if (!el) return;
-    if (typeof el.showPicker === "function") {
-      try {
-        el.showPicker();
-        return;
-      } catch (e) {}
-    }
-    el.focus();
-    el.click();
-  }
-
-  function populateDropdowns() {
-    var selZip = document.getElementById("selZip");
-    for (var i = 0; i < zipCatalog.length; i++) {
-      var opt = document.createElement("option");
-      opt.value = zipCatalog[i].zip;
-      opt.textContent = zipCatalog[i].zip + " (" + zipCatalog[i].cities[0] + ")";
-      selZip.appendChild(opt);
-    }
-
-    var selStreet = document.getElementById("selStreet");
-    for (var j = 0; j < commonStreets.length; j++) {
-      var optS = document.createElement("option");
-      optS.value = commonStreets[j];
-      optS.textContent = commonStreets[j];
-      selStreet.appendChild(optS);
-    }
-
-    var selNum = document.getElementById("selHouseNum");
-    for (var n = 1; n <= 150; n++) {
-      var optN = document.createElement("option");
-      optN.value = n + ".";
-      optN.textContent = n + ".";
-      selNum.appendChild(optN);
-    }
-    var letters = ["1/A", "1/B", "2/A", "2/B", "3/A", "4/A", "5/A", "10/A", "12/A"];
-    for (var k = 0; k < letters.length; k++) {
-      var optL = document.createElement("option");
-      optL.value = letters[k];
-      optL.textContent = letters[k];
-      selNum.appendChild(optL);
-    }
-  }
-
-  function onZipChange() {
-    var zipVal = document.getElementById("selZip").value;
-    var selCity = document.getElementById("selCity");
-    selCity.innerHTML = "";
-
-    if (!zipVal) {
-      var defOpt = document.createElement("option");
-      defOpt.value = "";
-      defOpt.textContent = "-- Előbb válasszon ir. számot --";
-      selCity.appendChild(defOpt);
-      validateAddress();
-      return;
-    }
-
-    var foundCities = [];
-    for (var i = 0; i < zipCatalog.length; i++) {
-      if (zipCatalog[i].zip === zipVal) {
-        foundCities = zipCatalog[i].cities;
-        break;
-      }
-    }
-
-    for (var j = 0; j < foundCities.length; j++) {
-      var opt = document.createElement("option");
-      opt.value = foundCities[j];
-      opt.textContent = foundCities[j];
-      selCity.appendChild(opt);
-    }
-
-    loadStreetsForCity(foundCities[0]);
-    validateAddress();
-  }
-
-  function onCityChange() {
-    var cityVal = document.getElementById("selCity").value;
-    if (cityVal) {
-      loadStreetsForCity(cityVal);
-    }
-    validateAddress();
-  }
-
-  function loadStreetsForCity(cityName) {
-    var selStreet = document.getElementById("selStreet");
-    var currentVal = selStreet.value;
-    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(cityName + " utca") + "&limit=25&bbox=16.1,45.7,22.9,48.6";
-    fetch(url)
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        var feats = (data && data.features) ? data.features : [];
-        var streetSet = {};
-        for (var i = 0; i < feats.length; i++) {
-          var p = feats[i].properties || {};
-          if (p.street) streetSet[p.street] = true;
-        }
-        var apiStreets = Object.keys(streetSet).sort();
-        if (apiStreets.length > 0) {
-          selStreet.innerHTML = '<option value="">-- Válasszon közterületet --</option>';
-          for (var j = 0; j < apiStreets.length; j++) {
-            var opt = document.createElement("option");
-            opt.value = apiStreets[j];
-            opt.textContent = apiStreets[j];
-            selStreet.appendChild(opt);
-          }
-          for (var m = 0; m < commonStreets.length; m++) {
-            if (!streetSet[commonStreets[m]]) {
-              var optC = document.createElement("option");
-              optC.value = commonStreets[m];
-              optC.textContent = commonStreets[m];
-              selStreet.appendChild(optC);
-            }
-          }
-          if (currentVal) selStreet.value = currentVal;
-        }
-      })
-      .catch(function() {});
-  }
-
-  function setDefaultDateTime() {
-    var now = new Date();
-    var yyyy = now.getFullYear();
-    var mm = String(now.getMonth() + 1).padStart(2, "0");
-    var dd = String(now.getDate()).padStart(2, "0");
-    var hh = String(now.getHours()).padStart(2, "0");
-    var min = String(now.getMinutes()).padStart(2, "0");
-    var el = document.getElementById("caseDateTime");
-    if (el) el.value = yyyy + "-" + mm + "-" + dd + "T" + hh + ":" + min;
-  }
-
-  function getFormattedDateTime() {
-    var val = document.getElementById("caseDateTime").value;
-    if (!val) return "Nincs kiválasztva";
-    return val.replace("T", " ");
-  }
-
-  function validateAddress() {
-    var zip = document.getElementById("selZip").value;
-    var city = document.getElementById("selCity").value;
-    var street = document.getElementById("selStreet").value;
-    var num = document.getElementById("selHouseNum").value;
-    var status = document.getElementById("addrStatus");
-
-    if (!zip || !city || !street) {
-      status.className = "addr-status error";
-      status.textContent = "Kötelező (*): Válasszon irányítószámot, települést és közterületet!";
-      return false;
-    }
-    status.className = "addr-status ok";
-    status.textContent = "Rögzített cím: " + zip + " " + city + ", " + street + (num ? " " + num : "");
-    return true;
-  }
-
-  function getFormattedAddress() {
-    var zip = document.getElementById("selZip").value;
-    var city = document.getElementById("selCity").value;
-    var street = document.getElementById("selStreet").value;
-    var num = document.getElementById("selHouseNum").value;
-    if (!zip || !city || !street) return "Nincs kiválasztva";
-    return zip + " " + city + ", " + street + (num ? " " + num : "");
-  }
 
   function renderRefs() {
     var container = document.getElementById("refsContainer");
@@ -739,7 +455,7 @@
       })
       .then(function(data) {
         currentRules = data;
-        try { localStorage.setItem("kockazat_rules_v10", JSON.stringify(data)); } catch (e) {}
+        try { localStorage.setItem("kockazat_rules_v11", JSON.stringify(data)); } catch (e) {}
         statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
         renderRefs();
         recalc();
@@ -752,38 +468,18 @@
   function doReset() {
     var cbs = document.querySelectorAll('input[type="checkbox"]');
     for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
-    document.getElementById("caseId").value = "";
-    document.getElementById("officerName").value = "";
     document.getElementById("notes").value = "";
-    document.getElementById("selZip").value = "";
-    onZipChange();
-    document.getElementById("selStreet").value = "";
-    document.getElementById("selHouseNum").value = "";
-    setDefaultDateTime();
-    validateAddress();
     recalc();
     window.scrollTo(0, 0);
   }
 
   function doPrint() {
-    if (!validateAddress()) {
-      alert("Nyomtatás előtt kérlek válaszd ki a kötelező címadatokat (Irányítószám, Település, Közterület)!");
-      return;
-    }
     recalc();
     window.print();
   }
 
   function doCopy() {
-    if (!validateAddress()) {
-      alert("Másolás előtt kérlek válaszd ki a kötelező címadatokat (Irányítószám, Település, Közterület)!");
-      return;
-    }
     recalc();
-    var caseId = document.getElementById("caseId").value || "Nincs megadva";
-    var caseDate = getFormattedDateTime();
-    var caseLoc = getFormattedAddress();
-    var officer = document.getElementById("officerName").value || "Nincs megadva";
     var riskLevel = document.getElementById("riskLevelText").textContent;
     var notes = document.getElementById("notes").value;
 
@@ -801,8 +497,6 @@
 
     var text = [
       "HELYSZÍNI KOCKÁZATÉRTÉKELÉS ÉS INTÉZKEDÉSI TERV (Hketv. / Btk. 212/A. §)",
-      "Ügyszám: " + caseId + " | Időpont: " + caseDate,
-      "Helyszín: " + caseLoc + " | Intézkedő: " + officer,
       "--------------------------------------------------",
       "EREDMÉNY: " + riskLevel,
       "",
@@ -828,16 +522,13 @@
   }
 
   try {
-    var saved = localStorage.getItem("kockazat_rules_v10");
+    var saved = localStorage.getItem("kockazat_rules_v11");
     if (saved) currentRules = JSON.parse(saved);
   } catch (e) {}
 
-  populateDropdowns();
-  setDefaultDateTime();
-  validateAddress();
   renderRefs();
   recalc();
-  document.getElementById("syncStatus").textContent = "Verzió: v2026.10.0 (Motor aktív)";
+  document.getElementById("syncStatus").textContent = "Verzió: v2026.11.0 (Motor aktív)";
 </script>
 </body>
 </html>
