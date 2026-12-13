@@ -1,5 +1,5 @@
 {
-  "version": "2026.8.0",
+  "version": "2026.13.0",
   "last_updated": "2026-12-13",
   "rules": {
     "imt_hours": 72,
@@ -9,6 +9,28 @@
     "electronic_monitoring_available": true,
     "automatic_special_treatment": true
   },
+  "helplines": [
+    {
+      "name": "OKIT (Országos Kríziskezelő és Információs Telefonszolgálat – 0–24 ingyenes)",
+      "phone": "06-80-20-55-20"
+    },
+    {
+      "name": "Áldozatsegítő Vonal (0–24 ingyenes)",
+      "phone": "06-80-225-225"
+    },
+    {
+      "name": "NANE Segélyvonal bántalmazott nőknek és gyermekeknek",
+      "phone": "06-80-505-101"
+    },
+    {
+      "name": "Kék Vonal Gyermekkrízis Alapítvány (0–24 ingyenes)",
+      "phone": "116-111"
+    },
+    {
+      "name": "Általános Segélyhívó",
+      "phone": "112"
+    }
+  ],
   "references": [
     {
       "title": "2009. évi LXXII. törvény (Hketv.) – Távoltartás",
