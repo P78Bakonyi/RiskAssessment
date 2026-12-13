@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kockázatfelmérő & Intézkedési Terv (v2026.6.0)</title>
+  <title>Kockázatfelmérő & Intézkedési Terv (v2026.7.0)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a8a" />
   <style>
@@ -30,7 +30,7 @@
       gap: 10px;
     }
     header h1 { margin: 0; font-size: 16px; font-weight: 700; }
-    .sync-bar { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .sync-bar { font-size: 11px; opacity: 0.95; margin-top: 2px; }
     .btn-sync {
       background: rgba(255,255,255,0.2);
       color: white;
@@ -106,10 +106,10 @@
       border: 1px solid #94a3b8;
       border-top: none;
       border-radius: 0 0 8px 8px;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
       z-index: 200;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
       display: none;
     }
     .ac-item {
@@ -248,7 +248,7 @@
 <header>
   <div>
     <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Verzió: v2026.6.0 (Működő motor)</div>
+    <div class="sync-bar" id="syncStatus">Verzió: v2026.7.0 (Betöltés...)</div>
   </div>
   <button class="btn-sync" type="button" id="btnSync">↻ Szinkronizálás</button>
 </header>
@@ -320,12 +320,12 @@
     </div>
 
     <div class="meta-block">
-      <label>Helyszín keresése térképadatbázisból (OpenStreetMap / Photon javaslatok):</label>
+      <label>Helyszín keresése térképadatbázisból (OpenStreetMap javaslatok):</label>
       <div class="ac-wrapper no-print">
-        <input type="text" id="addrSearch" placeholder="Kezdje el írni a címet (pl. Kadarkút Petőfi utca 12)..." autocomplete="off" />
+        <input type="text" id="addrSearch" placeholder="Írja be a címet (pl. Kadarkút Petőfi Sándor utca 12)..." autocomplete="off" />
         <div class="ac-list" id="acList"></div>
       </div>
-      <div style="font-size:11px; color:#64748b; margin: 4px 0 8px;">A javaslat kiválasztása automatikusan kitölti a mezőket, vagy kézzel is rögzíthető:</div>
+      <div id="searchHint" style="font-size:11px; color:#64748b; margin: 4px 0 8px;">Legalább 3 karakter beírása után jelennek meg a térképes címjavaslatok, vagy kézzel is kitölthető:</div>
 
       <div class="addr-grid">
         <div>
@@ -435,9 +435,9 @@
 </div>
 
 <script>
-(function() {
+window.addEventListener("DOMContentLoaded", function() {
   var currentRules = {
-    version: "2026.6.0",
+    version: "2026.7.0",
     last_updated: "2026-12-13",
     rules: {
       imt_hours: 72,
@@ -454,6 +454,11 @@
       { title: "1997. évi XXXI. törvény (Gyvt. 17. §)", url: "https://njt.jog.gov.hu/jogszabaly/1997-31-00-00" }
     ]
   };
+
+  var syncStatus = document.getElementById("syncStatus");
+  if (syncStatus) {
+    syncStatus.textContent = "Verzió: v2026.7.0 (Motor aktív)";
+  }
 
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
@@ -475,12 +480,11 @@
   }
 
   function getFormattedDate() {
-    var y = document.getElementById("selYear").value;
-    var m = document.getElementById("selMonth").value;
-    var d = document.getElementById("selDay").value;
-    var h = document.getElementById("selHour").value;
-    var min = document.getElementById("selMin").value;
-    return y + "." + m + "." + d + ". " + h + ":" + min;
+    return document.getElementById("selYear").value + "." +
+           document.getElementById("selMonth").value + "." +
+           document.getElementById("selDay").value + ". " +
+           document.getElementById("selHour").value + ":" +
+           document.getElementById("selMin").value;
   }
 
   function validateAddress() {
@@ -513,57 +517,66 @@
   var searchTimer = null;
   var addrSearch = document.getElementById("addrSearch");
   var acList = document.getElementById("acList");
+  var searchHint = document.getElementById("searchHint");
+
+  function handleAddressQuery(q) {
+    if (q.length < 3) {
+      acList.style.display = "none";
+      searchHint.textContent = "Legalább 3 karakter beírása után jelennek meg a térképes címjavaslatok, vagy kézzel is kitölthető:";
+      return;
+    }
+    searchHint.textContent = "Térképes címek keresése...";
+    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=6&bbox=16.1,45.7,22.9,48.6";
+    fetch(url)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var feats = (data && data.features) ? data.features : [];
+        acList.innerHTML = "";
+        if (!feats.length) {
+          acList.style.display = "none";
+          searchHint.textContent = "Nincs találat a térképadatbázisban, kérlek írd be kézzel az alábbi mezőkbe:";
+          return;
+        }
+        searchHint.textContent = "Válassz a javasolt címek közül:";
+        for (var i = 0; i < feats.length; i++) {
+          (function(feat) {
+            var p = feat.properties || {};
+            var zip = p.postcode || "";
+            var city = p.city || p.town || p.village || p.locality || "";
+            var street = p.street || p.name || "";
+            var num = p.housenumber || "";
+
+            var div = document.createElement("div");
+            div.className = "ac-item";
+            var mainLine = (zip ? zip + " " : "") + city + (street ? ", " + street : "") + (num ? " " + num : "");
+            var subLine = [p.county, p.state, p.country].filter(Boolean).join(", ");
+            div.innerHTML = "<strong>" + (mainLine || street) + "</strong><span>" + subLine + "</span>";
+            div.addEventListener("click", function() {
+              if (zip) document.getElementById("addrZip").value = zip.substring(0, 4);
+              if (city) document.getElementById("addrCity").value = city;
+              if (street) document.getElementById("addrStreet").value = street;
+              document.getElementById("addrNum").value = num;
+              addrSearch.value = mainLine;
+              acList.style.display = "none";
+              searchHint.textContent = "Cím beillesztve a mezőkbe.";
+              validateAddress();
+            });
+            acList.appendChild(div);
+          })(feats[i]);
+        }
+        acList.style.display = "block";
+      })
+      .catch(function() {
+        acList.style.display = "none";
+        searchHint.textContent = "Offline mód vagy hálózati hiba – írd be a címet kézzel az alábbi mezőkbe:";
+      });
+  }
 
   if (addrSearch) {
     addrSearch.addEventListener("input", function() {
       var q = addrSearch.value.trim();
       clearTimeout(searchTimer);
-      if (q.length < 3) {
-        acList.style.display = "none";
-        return;
-      }
-      searchTimer = setTimeout(function() {
-        var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=6&bbox=16.1,45.7,22.9,48.6";
-        fetch(url)
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            var feats = (data && data.features) ? data.features : [];
-            acList.innerHTML = "";
-            if (!feats.length) {
-              acList.style.display = "none";
-              return;
-            }
-            for (var i = 0; i < feats.length; i++) {
-              (function(feat) {
-                var p = feat.properties || {};
-                var zip = p.postcode || "";
-                var city = p.city || p.town || p.village || p.locality || "";
-                var street = p.street || p.name || "";
-                var num = p.housenumber || "";
-
-                var div = document.createElement("div");
-                div.className = "ac-item";
-                var mainLine = (zip ? zip + " " : "") + city + (street ? ", " + street : "") + (num ? " " + num : "");
-                var subLine = [p.county, p.state, p.country].filter(Boolean).join(", ");
-                div.innerHTML = "<strong>" + (mainLine || street) + "</strong><span>" + subLine + "</span>";
-                div.addEventListener("click", function() {
-                  if (zip) document.getElementById("addrZip").value = zip.substring(0, 4);
-                  if (city) document.getElementById("addrCity").value = city;
-                  if (street) document.getElementById("addrStreet").value = street;
-                  document.getElementById("addrNum").value = num;
-                  addrSearch.value = mainLine;
-                  acList.style.display = "none";
-                  validateAddress();
-                });
-                acList.appendChild(div);
-              })(feats[i]);
-            }
-            acList.style.display = "block";
-          })
-          .catch(function() {
-            acList.style.display = "none";
-          });
-      }, 300);
+      searchTimer = setTimeout(function() { handleAddressQuery(q); }, 300);
     });
   }
 
@@ -732,7 +745,7 @@
       })
       .then(function(data) {
         currentRules = data;
-        try { localStorage.setItem("kockazat_rules_v6", JSON.stringify(data)); } catch (e) {}
+        try { localStorage.setItem("kockazat_rules_v7", JSON.stringify(data)); } catch (e) {}
         if (statusEl) statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
         renderRefs();
         updateAnalysis();
@@ -836,7 +849,7 @@
   if (btnReset) btnReset.addEventListener("click", resetForm);
 
   try {
-    var saved = localStorage.getItem("kockazat_rules_v6");
+    var saved = localStorage.getItem("kockazat_rules_v7");
     if (saved) currentRules = JSON.parse(saved);
   } catch (e) {}
 
@@ -844,7 +857,7 @@
   validateAddress();
   renderRefs();
   updateAnalysis();
-})();
+});
 </script>
 </body>
 </html>
