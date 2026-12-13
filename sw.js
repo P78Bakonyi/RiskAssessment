@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kockazatfelmero-v2';
+const CACHE_NAME = 'kockazatfelmero-v3';
 const ASSETS = [
   './',
   './index.html',

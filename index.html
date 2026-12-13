@@ -135,8 +135,8 @@
     }
     .check-item:last-child { border-bottom: none; }
     .check-item input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       margin-top: 2px;
       accent-color: var(--primary);
       flex-shrink: 0;
@@ -287,9 +287,9 @@
 <header>
   <div>
     <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Jogszabályok: Helyi alapverzió (v2026.2.0)</div>
+    <div class="sync-bar" id="syncStatus">Jogszabályok: Helyi alapverzió (v2026.2.1)</div>
   </div>
-  <button class="btn-sync" onclick="syncRules()">↻ Szinkronizálás</button>
+  <button class="btn-sync" type="button" onclick="syncRules()">↻ Szinkronizálás</button>
 </header>
 
 <div class="container">
@@ -441,9 +441,9 @@
     </div>
 
     <div class="actions-bar no-print">
-      <button class="btn btn-print" onclick="prepareAndPrint()">🖨️ Nyomtatás / Mentés PDF-be</button>
-      <button class="btn btn-copy" onclick="copyReport()">📋 Szöveg másolása (Robotzsaru)</button>
-      <button class="btn btn-reset" onclick="resetForm()">↺ Adatlap törlése</button>
+      <button class="btn btn-print" type="button" onclick="prepareAndPrint()">🖨️ Nyomtatás / Mentés PDF-be</button>
+      <button class="btn btn-copy" type="button" onclick="copyReport()">📋 Szöveg másolása (Robotzsaru)</button>
+      <button class="btn btn-reset" type="button" onclick="resetForm()">↺ Adatlap törlése</button>
     </div>
 
     <div class="print-only">
@@ -457,8 +457,8 @@
 </div>
 
 <script>
-  let currentRules = {
-    version: "2026.2.0",
+  var currentRules = {
+    version: "2026.2.1",
     last_updated: "2026-12-13",
     rules: {
       imt_hours: 72,
@@ -477,76 +477,84 @@
   };
 
   function loadStoredRules() {
-    const saved = localStorage.getItem("kockazat_rules_v2");
-    if (saved) {
-      try {
+    try {
+      var saved = localStorage.getItem("kockazat_rules_v2");
+      if (saved) {
         currentRules = JSON.parse(saved);
         document.getElementById("syncStatus").textContent =
           "Jogszabályok szinkronizálva (v" + currentRules.version + " | " + currentRules.last_updated + ")";
-      } catch (e) {}
-    }
+      }
+    } catch (e) {}
     renderRefs();
   }
 
-  async function syncRules() {
-    const statusEl = document.getElementById("syncStatus");
+  function syncRules() {
+    var statusEl = document.getElementById("syncStatus");
     statusEl.textContent = "Szinkronizálás folyamatban...";
-    try {
-      const resp = await fetch("jogszabalyok.json?t=" + Date.now(), { cache: "no-store" });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      const data = await resp.json();
-      currentRules = data;
-      localStorage.setItem("kockazat_rules_v2", JSON.stringify(data));
-      statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
-      renderRefs();
-      updateAnalysis();
-    } catch (err) {
-      statusEl.textContent = "Offline mód – helyi jogszabályok aktívak (v" + currentRules.version + ")";
-    }
+    fetch("jogszabalyok.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      })
+      .then(function(data) {
+        currentRules = data;
+        localStorage.setItem("kockazat_rules_v2", JSON.stringify(data));
+        statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
+        renderRefs();
+        updateAnalysis();
+      })
+      .catch(function() {
+        statusEl.textContent = "Offline mód – helyi jogszabályok aktívak (v" + currentRules.version + ")";
+      });
   }
 
   function renderRefs() {
-    const container = document.getElementById("refsContainer");
+    var container = document.getElementById("refsContainer");
     container.innerHTML = '<strong style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">Hatályos jogszabályi hivatkozások (NJT):</strong>';
-    (currentRules.references || []).forEach(r => {
-      const a = document.createElement("a");
-      a.href = r.url;
+    var refs = currentRules.references || [];
+    for (var i = 0; i < refs.length; i++) {
+      var a = document.createElement("a");
+      a.href = refs[i].url;
       a.target = "_blank";
       a.rel = "noopener";
-      a.textContent = r.title + " ↗";
+      a.textContent = refs[i].title + " ↗";
       container.appendChild(a);
-    });
+    }
   }
 
   function updateAnalysis() {
-    const r = currentRules.rules;
-    let score = 0;
-    let redFlag = false;
-    let checkedRisks = [];
+    var r = currentRules.rules;
+    var score = 0;
+    var redFlag = false;
 
-    document.querySelectorAll(".risk-cb").forEach(cb => {
-      const box = cb.parentElement.querySelector(".print-box");
+    var cbs = document.querySelectorAll(".risk-cb");
+    for (var i = 0; i < cbs.length; i++) {
+      var cb = cbs[i];
+      var box = cb.parentElement.querySelector(".print-box");
       if (cb.checked) {
-        score += parseInt(cb.dataset.pts, 10);
-        if (cb.dataset.red === "1") redFlag = true;
-        checkedRisks.push(cb.dataset.label + " (+" + cb.dataset.pts + " p)");
+        var pts = parseInt(cb.getAttribute("data-pts"), 10) || 0;
+        score += pts;
+        if (cb.getAttribute("data-red") === "1") redFlag = true;
         if (box) box.textContent = "X";
       } else {
         if (box) box.textContent = "";
       }
-    });
+    }
 
-    ["relNarrow", "relBroad", "isRegular", "hasPhysical", "hasPsychEcon", "hasMinors", "mutualClaims", "delayedScene", "primaryAggressor", "intoxicated"].forEach(id => {
-      const el = document.getElementById(id);
-      const box = el.parentElement.querySelector(".print-box");
-      if (box) box.textContent = el.checked ? "X" : "";
-    });
+    var otherIds = ["relNarrow", "relBroad", "isRegular", "hasPhysical", "hasPsychEcon", "hasMinors", "mutualClaims", "delayedScene", "primaryAggressor", "intoxicated"];
+    for (var j = 0; j < otherIds.length; j++) {
+      var el = document.getElementById(otherIds[j]);
+      if (el) {
+        var box2 = el.parentElement.querySelector(".print-box");
+        if (box2) box2.textContent = el.checked ? "X" : "";
+      }
+    }
 
     document.getElementById("scoreBadge").textContent = score + " pont" + (redFlag ? " + VÖRÖS ZÁSZLÓ" : "");
 
-    let level = "ALACSONY";
-    let bannerClass = "risk-banner";
-    let summary = "Azonnali életveszélyre utaló jel nem merült fel, de a kötelező helyszíni tájékoztatás és dokumentálás szükséges.";
+    var level = "ALACSONY";
+    var bannerClass = "risk-banner";
+    var summary = "Azonnali életveszélyre utaló jel nem merült fel, de a kötelező helyszíni tájékoztatás és dokumentálás szükséges.";
 
     if (redFlag || score >= 10) {
       level = "MAGAS / KRITIKUS";
@@ -560,25 +568,24 @@
       summary = "Közepes kockázati szint (" + score + " pont): az erőszak ismétlődésének reális veszélye fennáll. Ideiglenes megelőző távoltartás (IMT) mérlegelése/kezdeményezése indokolt.";
     }
 
-    const banner = document.getElementById("riskBanner");
+    var banner = document.getElementById("riskBanner");
     banner.className = bannerClass;
     document.getElementById("riskLevelText").textContent = level + " KOCKÁZAT (" + score + " pont" + (redFlag ? " + Vörös zászló" : "") + ")";
     document.getElementById("riskSummaryText").textContent = summary;
 
-    const relNarrow = document.getElementById("relNarrow").checked;
-    const relBroad = document.getElementById("relBroad").checked;
-    const isRegular = document.getElementById("isRegular").checked;
-    const hasPhysical = document.getElementById("hasPhysical").checked;
-    const hasPsychEcon = document.getElementById("hasPsychEcon").checked;
-    const hasMinors = document.getElementById("hasMinors").checked;
-    const mutualClaims = document.getElementById("mutualClaims").checked;
-    const delayedScene = document.getElementById("delayedScene").checked;
-    const primaryAggressor = document.getElementById("primaryAggressor").checked;
-    const intoxicated = document.getElementById("intoxicated").checked;
+    var relNarrow = document.getElementById("relNarrow").checked;
+    var relBroad = document.getElementById("relBroad").checked;
+    var isRegular = document.getElementById("isRegular").checked;
+    var hasPhysical = document.getElementById("hasPhysical").checked;
+    var hasPsychEcon = document.getElementById("hasPsychEcon").checked;
+    var hasMinors = document.getElementById("hasMinors").checked;
+    var mutualClaims = document.getElementById("mutualClaims").checked;
+    var delayedScene = document.getElementById("delayedScene").checked;
+    var primaryAggressor = document.getElementById("primaryAggressor").checked;
+    var intoxicated = document.getElementById("intoxicated").checked;
 
-    let html = "";
+    var html = "";
 
-    // 1. JOGI MINŐSÍTÉS
     html += '<div class="plan-section"><h3>1. Előzetes jogi minősítés</h3><ul class="plan-list">';
     if (relNarrow || relBroad) {
       html += '<li><span class="tag tag-law">Hketv.</span><strong>Hozzátartozók közötti erőszak személyi hatálya fennáll:</strong> Az Ideiglenes Megelőző Távoltartás (IMT – ' + r.imt_hours + ' óra) feltételei vizsgálandók/alkalmazhatók.</li>';
@@ -595,7 +602,6 @@
     }
     html += '</ul></div>';
 
-    // 2. HELYSZÍNI INTÉZKEDÉSEK ÉS IMT
     html += '<div class="plan-section"><h3>2. Azonnali helyszíni intézkedések (2/2018. ORFK utasítás)</h3><ul class="plan-list">';
     html += '<li><strong>Szigorú elkülönítés:</strong> A sértett és a bántalmazó meghallgatása egymástól távol, hallótávolságon kívül történjen.</li>';
 
@@ -614,7 +620,6 @@
     }
     html += '</ul></div>';
 
-    // 3. BIZONYÍTÁS ÉS ELLENTMONDÁS-TISZTÁZÁS
     html += '<div class="plan-section"><h3>3. Bizonyítás és nyomrögzítés</h3><ul class="plan-list">';
     if (mutualClaims) {
       html += '<li><strong>Ellentmondások tisztázása („szó áll szemben szóval”):</strong> Külön-külön rögzítse, ki kezdeményezte a találkozást/konfliktust, milyen tárgyi nyomok (tárgyak becsapódási iránya, sérülések jellege) támasztják alá az egyes verziókat, és szerezze be a 112-es segélyhívás hangfelvételét (háttérzajok, érzelmi állapot).</li>';
@@ -627,7 +632,6 @@
     html += '<li><strong>Elektronikus és tanúbizonyítékok:</strong> Fenyegető üzenetek, híváslisták lementése, szomszédok, rokonok, térfigyelő kamerák adatainak rögzítése.</li>';
     html += '</ul></div>';
 
-    // 4. GYERMEKVÉDELEM ÉS KÖTELEZŐ TÁJÉKOZTATÁS
     html += '<div class="plan-section"><h3>4. Gyermekvédelem és sértetti tájékoztatás</h3><ul class="plan-list">';
     if (hasMinors) {
       html += '<li><span class="tag tag-urgent">Gyvt. 17. §</span><strong>Gyermekvédelmi jelzési kötelezettség (' + r.child_welfare_alert_hours + ' órán belül):</strong> Kötelező írásbeli jelzés a gyermekjóléti szolgálat felé (akkor is, ha a gyermek csak hallotta/látta az erőszakot, vagy jelenleg biztonságos helyen/rokonnál tartózkodik). Közvetlen veszély esetén ideiglenes hatályú elhelyezés!</li>';
@@ -649,20 +653,26 @@
 
   function copyReport() {
     updateAnalysis();
-    const caseId = document.getElementById("caseId").value || "Nincs megadva";
-    const caseDate = document.getElementById("caseDate").value || "Nincs megadva";
-    const caseLoc = document.getElementById("caseLoc").value || "Nincs megadva";
-    const officer = document.getElementById("officerName").value || "Nincs megadva";
-    const riskLevel = document.getElementById("riskLevelText").textContent;
-    const notes = document.getElementById("notes").value;
+    var caseId = document.getElementById("caseId").value || "Nincs megadva";
+    var caseDate = document.getElementById("caseDate").value || "Nincs megadva";
+    var caseLoc = document.getElementById("caseLoc").value || "Nincs megadva";
+    var officer = document.getElementById("officerName").value || "Nincs megadva";
+    var riskLevel = document.getElementById("riskLevelText").textContent;
+    var notes = document.getElementById("notes").value;
 
-    let checked = [];
-    document.querySelectorAll(".risk-cb:checked").forEach(cb => checked.push("- " + cb.dataset.label + " (+" + cb.dataset.pts + " p)"));
+    var checked = [];
+    var cbs = document.querySelectorAll(".risk-cb:checked");
+    for (var i = 0; i < cbs.length; i++) {
+      checked.push("- " + cbs[i].getAttribute("data-label") + " (+" + cbs[i].getAttribute("data-pts") + " p)");
+    }
 
-    let planLines = [];
-    document.querySelectorAll("#actionPlanContent li").forEach(li => planLines.push("- " + li.textContent.trim()));
+    var planLines = [];
+    var lis = document.querySelectorAll("#actionPlanContent li");
+    for (var j = 0; j < lis.length; j++) {
+      planLines.push("- " + lis[j].textContent.trim());
+    }
 
-    const text = [
+    var text = [
       "HELYSZÍNI KOCKÁZATÉRTÉKELÉS ÉS INTÉZKEDÉSI TERV (Hketv. / Btk. 212/A. §)",
       "Ügyszám: " + caseId + " | Időpont: " + caseDate,
       "Helyszín: " + caseLoc + " | Intézkedő: " + officer,
@@ -682,26 +692,40 @@
     ].join("
 ");
 
-    navigator.clipboard.writeText(text).then(() => {
-      alert("A teljes jelentés-kivonat a vágólapra másolva!");
-    }).catch(() => {
-      alert("Nem sikerült a másolás, használd a Nyomtatás / Mentés PDF-be gombot.");
-    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        alert("A teljes jelentés-kivonat a vágólapra másolva!");
+      }).catch(function() {
+        alert("Nem sikerült a másolás, használd a Nyomtatás / Mentés PDF-be gombot.");
+      });
+    } else {
+      alert("A böngésző nem támogatja az automatikus másolást, használd a Nyomtatás / Mentés PDF-be gombot.");
+    }
   }
 
   function resetForm() {
     if (!confirm("Biztosan törlöd az összes bejelölt adatot?")) return;
-    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-    document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = "");
+    var cbs = document.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
+    var inputs = document.querySelectorAll('input[type="text"], textarea');
+    for (var j = 0; j < inputs.length; j++) inputs[j].value = "";
     updateAnalysis();
   }
 
-  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-    cb.addEventListener("change", updateAnalysis);
+  document.addEventListener("change", function(e) {
+    if (e.target && e.target.type === "checkbox") {
+      updateAnalysis();
+    }
+  });
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.type === "checkbox") {
+      setTimeout(updateAnalysis, 10);
+    }
   });
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").catch(function() {});
   }
 
   loadStoredRules();
