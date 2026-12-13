@@ -1,18 +1,10 @@
 {
-  "name": "Helyszíni Kockázatértékelő és Intézkedési Terv",
-  "short_name": "Kockázat & IMT",
-  "description": "Helyszíni rendőri kockázatértékelő, elsődleges agresszor vizsgáló és intézkedési terv generátor",
+  "name": "Helyszíni Kockázatfelmérő & Intézkedési Terv",
+  "short_name": "Kockázatfelmérő",
+  "description": "Családon belüli erőszak, kapcsolati erőszak (Btk. 212/A. §) és IMT (Hketv.) helyszíni kockázatelemző és intézkedési segédlet.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
+  "background_color": "#f1f5f9",
   "theme_color": "#1e3a8a",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231e3a8a'/%3E%3Cpath d='M256 72L96 144v112c0 105.5 68.3 203.9 160 232 91.7-28.1 160-126.5 160-232V144L256 72zm-24 276l-72-72 28.3-28.3L232 291.4l91.7-91.7L352 228 232 348z' fill='%23ffffff'/%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "lang": "hu"
 }

@@ -1,34 +1,30 @@
 {
-  "verzio": "2026.12.13",
-  "utolso_frissites": "2026-12-13",
-  "jogszabalyok": {
-    "hketv": {
-      "nev": "2009. évi LXXII. törvény (Hketv.)",
-      "imt_idotartam_ora": 72,
-      "birosagi_tavoltartas_max_nap": 120,
-      "nyomkoveto_elerheto": true,
-      "njt_url": "https://njt.jog.gov.hu/jogszabaly/2009-72-00-00"
+  "version": "2026.2.0",
+  "last_updated": "2026-12-13",
+  "rules": {
+    "imt_hours": 72,
+    "court_restraining_max_days": 120,
+    "private_motion_days": 30,
+    "child_welfare_alert_hours": 72,
+    "electronic_monitoring_available": true,
+    "automatic_special_treatment": true
+  },
+  "references": [
+    {
+      "title": "2009. évi LXXII. törvény (Hketv.) – Távoltartás",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2009-72-00-00"
     },
-    "btk_212a": {
-      "nev": "Btk. 212/A. § (Kapcsolati erőszak)",
-      "min_alkalom_rendszeresseg": 2,
-      "maganinditvany_hatarido_nap": 30,
-      "alapeset_eljaras": "Magánindítványra büntetendő (30 napos jogvesztő határidő)",
-      "minosített_eljaras": "Hivatalból üldözendő (testi sértéssel, súlyos fenyegetéssel)",
-      "njt_url": "https://njt.jog.gov.hu/jogszabaly/2012-100-00-00"
+    {
+      "title": "Btk. 212/A. § – Kapcsolati erőszak",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2012-100-00-00"
     },
-    "be_kulonleges_banasmod": {
-      "nev": "2017. évi XC. törvény (Be.) – Különleges bánásmód",
-      "automatikus_statusz": true,
-      "leiras": "A kapcsolati erőszak sértettje külön döntés nélkül különleges bánásmódot igénylő személynek minősül."
+    {
+      "title": "2/2018. (I. 25.) ORFK utasítás",
+      "url": "https://njt.jog.gov.hu"
     },
-    "gyvt": {
-      "nev": "1997. évi XXXI. törvény (Gyvt. 17. §)",
-      "jelzesi_hatarido_ora": 72
-    },
-    "orfk_utasitas": {
-      "nev": "2/2018. (I. 25.) ORFK utasítás",
-      "leiras": "A hozzátartozók közötti erőszak kezeléséről szóló rendőrségi eljárásrend."
+    {
+      "title": "1997. évi XXXI. törvény (Gyvt. 17. §) – Jelzési kötelezettség",
+      "url": "https://njt.jog.gov.hu/jogszabaly/1997-31-00-00"
     }
-  }
+  ]
 }
