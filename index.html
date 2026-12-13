@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Helyszíni Kockázatértékelő & Intézkedési Terv</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --orange: #d97706;
+      --orange-bg: #fffbeb;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+    .sync-btn {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .step-badge.purple {
+      background: var(--purple);
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+    h3 {
+      margin: 12px 0 6px 0;
+      font-size: 0.9rem;
+      color: #1e293b;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    @media (min-width: 540px) {
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+    .field-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field-group input, .field-group textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #f8fafc;
+      font-family: inherit;
+    }
+    .field-group textarea {
+      min-height: 54px;
+      resize: vertical;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .check-item:active { background: #f8fafc; }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-label {
+      flex: 1;
+      font-size: 0.88rem;
+    }
+    .check-label strong { display: block; color: #0f172a; }
+    .check-label span { font-size: 0.78rem; color: var(--muted); }
+    .pts {
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .pts-3 { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+    .pts-2 { background: var(--orange-bg); color: var(--orange); border: 1px solid #fde68a; }
+    .pts-1 { background: var(--primary-light); color: var(--primary); border: 1px solid #bfdbfe; }
+    .helper-box {
+      background: var(--purple-bg);
+      border: 1px solid #ddd6fe;
+      border-left: 4px solid var(--purple);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #2e1065;
+    }
+    .helper-box strong { display: block; margin-bottom: 4px; }
+    .helper-box ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+    }
+    .helper-box li { margin-bottom: 3px; }
+    .summary-banner {
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border-left: 5px solid var(--green);
+      background: var(--green-bg);
+    }
+    .summary-banner.medium {
+      border-left-color: var(--orange);
+      background: var(--orange-bg);
+    }
+    .summary-banner.high {
+      border-left-color: var(--red);
+      background: var(--red-bg);
+    }
+    .summary-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .plan-step {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .plan-step.urgent {
+      border-left-color: var(--red);
+      background: #fffafa;
+    }
+    .plan-step.purple {
+      border-left-color: var(--purple);
+      background: #faf8ff;
+    }
+    .plan-step-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 3px;
+      color: #0f172a;
+    }
+    .plan-step-desc {
+      font-size: 0.82rem;
+      color: #334155;
+      margin: 0;
+    }
+    .law-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .law-link {
+      font-size: 0.76rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    @media (min-width: 480px) {
+      .action-buttons { grid-template-columns: 1fr 1fr; }
+    }
+    .btn-print {
+      padding: 12px;
+      background: #1e3a8a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy {
+      padding: 12px;
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      background: #475569;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .print-only-header, .print-only-signatures {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 9mm 11mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 8.2pt !important;
+        line-height: 1.22 !important;
+        padding: 0 !important;
+      }
+      header, .sync-bar, .action-buttons, .reset-btn, .law-links, .step-badge {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-only-header {
+        display: block !important;
+        text-align: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
+      .print-only-header h1 {
+        font-size: 12.5pt;
+        margin: 0 0 2px 0;
+        text-transform: uppercase;
+      }
+      .print-only-header p {
+        font-size: 7.5pt;
+        margin: 0;
+        color: #333;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #666 !important;
+        border-radius: 0 !important;
+        padding: 6px 8px !important;
+        margin-bottom: 6px !important;
+        break-inside: avoid;
+      }
+      h2 {
+        font-size: 9pt !important;
+        color: #000 !important;
+        border-bottom: 1px solid #000;
+        padding-bottom: 2px;
+        margin-bottom: 5px !important;
+        text-transform: uppercase;
+      }
+      h3 {
+        font-size: 8pt !important;
+        margin: 5px 0 2px 0 !important;
+        color: #000 !important;
+      }
+      .field-group input, .field-group textarea {
+        border: none !important;
+        border-bottom: 1px dotted #000 !important;
+        background: transparent !important;
+        padding: 1px 0 !important;
+        border-radius: 0 !important;
+        font-size: 8pt !important;
+      }
+      .check-item {
+        padding: 1.5px 2px !important;
+        margin-bottom: 1.5px !important;
+        border: none !important;
+        border-bottom: 1px solid #eee !important;
+        border-radius: 0 !important;
+      }
+      .check-item input[type="checkbox"] {
+        width: 11px !important;
+        height: 11px !important;
+        -webkit-appearance: none;
+        appearance: none;
+        border: 1.2px solid #000 !important;
+        background: #fff !important;
+        position: relative;
+      }
+      .check-item input[type="checkbox"]:checked::after {
+        content: "X";
+        position: absolute;
+        top: -2.5px;
+        left: 1px;
+        font-size: 8.5pt;
+        font-weight: bold;
+        color: #000;
+      }
+      .check-label {
+        font-size: 7.8pt !important;
+      }
+      .check-label span {
+        font-size: 7pt !important;
+        color: #333 !important;
+      }
+      .pts {
+        border: 1px solid #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 7pt !important;
+        padding: 0.5px 4px !important;
+      }
+      .helper-box {
+        border: 1px solid #000 !important;
+        background: #f9f9f9 !important;
+        color: #000 !important;
+        padding: 4px 6px !important;
+        font-size: 7.4pt !important;
+      }
+      .summary-banner {
+        border: 1.5px solid #000 !important;
+        border-left: 5px solid #000 !important;
+        background: #f4f4f4 !important;
+        padding: 5px 7px !important;
+        margin-bottom: 5px !important;
+      }
+      .plan-step {
+        border: 1px solid #888 !important;
+        border-left: 3px solid #000 !important;
+        background: #fff !important;
+        padding: 4px 6px !important;
+        margin-bottom: 3.5px !important;
+        break-inside: avoid;
+      }
+      .plan-step-title {
+        font-size: 8pt !important;
+      }
+      .plan-step-desc {
+        font-size: 7.5pt !important;
+        color: #111 !important;
+      }
+      .print-only-signatures {
+        display: table !important;
+        width: 100%;
+        margin-top: 14px;
+        break-inside: avoid;
+      }
+      .print-only-signatures div {
+        display: table-cell;
+        width: 50%;
+        text-align: center;
+        padding-top: 18px;
+        font-size: 7.8pt;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Kockázatfelmérő & Intézkedési Terv</h1>
+  <div class="sync-bar">
+    <span id="syncStatus">Jogszabályok: Betöltés...</span>
+    <button class="sync-btn" onclick="syncLaws(true)">↻ Szinkronizálás</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- NYOMTATÁSI FEJLÉC -->
+  <div class="print-only-header">
+    <h1>Helyszíni Kockázatértékelő, Elsődleges Agresszor Vizsgáló és Intézkedési Terv</h1>
+    <p>Készült a 2009. évi LXXII. tv. (Hketv.), a Btk. 212/A. §, a Be., a Gyvt. és a 2/2018. (I. 25.) ORFK utasítás alapján | Verzió: <span id="printLawVer">2026.12.13</span></p>
+  </div>
+
+  <!-- ÜGYADATOK -->
+  <div class="card">
+    <span class="step-badge">Alapadatok (Opcionális – nyomtatáshoz)</span>
+    <h2>Eljárási és helyszíni azonosítók</h2>
+    <div class="meta-grid">
+      <div class="field-group">
+        <label for="caseId">Ügyszám / Robotzsaru iktatószám</label>
+        <input type="text" id="caseId" placeholder="pl. 14010/1234/2026.ált." />
+      </div>
+      <div class="field-group">
+        <label for="caseDate">Intézkedés időpontja</label>
+        <input type="text" id="caseDate" placeholder="2026. .... hó .... nap .... óra .... perc" />
+      </div>
+      <div class="field-group">
+        <label for="caseLocation">Helyszín pontos címe</label>
+        <input type="text" id="caseLocation" placeholder="Irányítószám, település, utca, házszám" />
+      </div>
+      <div class="field-group">
+        <label for="officerName">Intézkedő rendőr(ök) neve, rendfokozata</label>
+        <input type="text" id="officerName" placeholder="Név, rendfokozat, szolg. ig. sz." />
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. LÉPÉS: KOCKÁZATFELMÉRÉS -->
+  <div class="card">
+    <span class="step-badge">1. Lépés – Kockázatfelmérés</span>
+    <h2>Helyszíni kockázati tényezők felmérése</h2>
+
+    <h3>Kritikus életveszély-indikátorok (+3 pont – Vörös zászló)</h3>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="3" data-red="1" id="r_choke" />
+      <div class="check-label">
+        <strong>Fojtogatás / nyak szorongatása</strong>
+        <span>Légzés akadályozása (külsérelmi nyom hiányában is!)</span>
+      </div>
+      <span class="pts pts-3">+3 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="3" data-red="1" id="r_weapon" />
+      <div class="check-label">
+        <strong>Fegyver vagy veszélyes eszköz</strong>
+        <span>Kés, szerszám (pl. vasvilla), lőfegyver használata vagy jelenléte</span>
+      </div>
+      <span class="pts pts-3">+3 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="3" data-red="1" id="r_kill" />
+      <div class="check-label">
+        <strong>Megöléssel vagy öngyilkossággal fenyegetés</strong>
+        <span>Sértett, harmadik fél vagy gyermekek elleni súlyos fenyegetés</span>
+      </div>
+      <span class="pts pts-3">+3 p</span>
+    </label>
+
+    <h3>Kiemelt eszkalációs és sérülékenységi tényezők (+2 pont)</h3>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="2" id="r_sep" />
+      <div class="check-label">
+        <strong>Válás, különválás vagy szakítás</strong>
+        <span>Közelmúltbeli különköltözés, válás vagy új párkapcsolat miatti féltékenység</span>
+      </div>
+      <span class="pts pts-2">+2 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="2" id="r_esc" />
+      <div class="check-label">
+        <strong>Erőszak fokozódása (eszkaláció)</strong>
+        <span>Gyakoribbá vagy durvábbá váló cselekmények (pl. tárgyak dobálása)</span>
+      </div>
+      <span class="pts pts-2">+2 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="2" id="r_preg" />
+      <div class="check-label">
+        <strong>Várandósság vagy kisgyermek a családban</strong>
+        <span>Várandós sértett vagy kiskorú gyermekek érintettsége</span>
+      </div>
+      <span class="pts pts-2">+2 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="2" id="r_sex" />
+      <div class="check-label">
+        <strong>Szexuális erőszak vagy kényszerítés</strong>
+        <span>Beleegyezés nélküli szexuális cselekmény</span>
+      </div>
+      <span class="pts pts-2">+2 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="2" id="r_stalk" />
+      <div class="check-label">
+        <strong>Zaklatás, követés vagy távoltartás megszegése</strong>
+        <span>Háborgatás, autóval követés/leszorítás, korábbi távoltartás megszegése</span>
+      </div>
+      <span class="pts pts-2">+2 p</span>
+    </label>
+
+    <h3>Háttér- és szubjektív tényezők (+1 pont)</h3>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="1" id="r_sub" />
+      <div class="check-label">
+        <strong>Ittasság, szerhasználat vagy mentális zavar</strong>
+        <span>Alkoholos/bódult befolyásoltság vagy kezeletlen pszichés probléma</span>
+      </div>
+      <span class="pts pts-1">+1 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="1" id="r_iso" />
+      <div class="check-label">
+        <strong>Elszigetelés vagy gazdasági függés</strong>
+        <span>Kapcsolatok tiltása, anyagi javak/telefon/kulcs elvétele</span>
+      </div>
+      <span class="pts pts-1">+1 p</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="risk-cb" data-pts="1" id="r_fear" />
+      <div class="check-label">
+        <strong>Sértett kifejezett félelme</strong>
+        <span>A sértett tart attól, hogy súlyosan bántalmazzák</span>
+      </div>
+      <span class="pts pts-1">+1 p</span>
+    </label>
+  </div>
+
+  <!-- 2. LÉPÉS: ELSŐDLEGES AGRESSZOR ÉS ELLENTMONDÁS-TISZTÁZÓ -->
+  <div class="card">
+    <span class="step-badge purple">2. Lépés – Elsődleges Agresszor & Ellentmondás-tisztázó</span>
+    <h2>Kölcsönös vádaskodás / „Szó áll szemben szóval” vizsgálata</h2>
+
+    <label class="check-item">
+      <input type="checkbox" class="agg-cb" id="a_word" />
+      <div class="check-label">
+        <strong>„Szó áll szemben szóval” / kölcsönös vádaskodás</strong>
+        <span>A felek eltérően adják elő a történteket, vagy kölcsönösen egymást vádolják</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="agg-cb" id="a_initiator" />
+      <div class="check-label">
+        <strong>Kezdeményező magatartás (ki ment oda / ki kereste a konfliktust?)</strong>
+        <span>Pl. külön élő fél hajnali/kéretlen megjelenése, behatolás vagy üldözés</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="agg-cb" id="a_history" />
+      <div class="check-label">
+        <strong>Korábbi erőszakos előélet / rendőri előzmény</strong>
+        <span>Korábbi bántalmazás (akár feljelentés nélkül), korábbi IMT vagy előállítás</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="agg-cb" id="a_defensive" />
+      <div class="check-label">
+        <strong>Védekező / menekülő magatartás az egyik félnél</strong>
+        <span>Segélyhívás (112), elmenekülés otthonról, bezárkózás, félelem jelei</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="agg-cb" id="a_manipulative" />
+      <div class="check-label">
+        <strong>Manipulatív / bagatellizáló viselkedés a helyszínen</strong>
+        <span>A feltételezett elkövető látszólag higgadt, a sértettet „hisztérikusnak/ittasnak” állítja be</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="agg-cb" id="a_phys_traces" />
+      <div class="check-label">
+        <strong>Tárgyi / fizikai nyomok ellentmondása</strong>
+        <span>Pl. tárgyak becsapódási helye (dobás vs. leverés), szonda eredménye, 112-es háttérzaj</span>
+      </div>
+    </label>
+
+    <div class="field-group full" style="margin-top: 8px;">
+      <label for="contradictionNotes">Rövid helyszíni feljegyzés az ellentmondásokról és objektív nyomokról (opcionális):</label>
+      <textarea id="contradictionNotes" placeholder="pl. Szonda eredmények, 112 hívó fél, tárgyak helyzete, kamerák megléte..."></textarea>
+    </div>
+
+    <div class="helper-box">
+      <strong>Gyors helyszíni ellenőrző kérdések az elsődleges agresszor megállapításához:</strong>
+      <ul>
+        <li><strong>Kezdeményezés:</strong> Ki kereste fel a másikat, ki lépte át a másik lakóhelyének határát, ki követte a másikat?</li>
+        <li><strong>Fizika és nyomok:</strong> Hol található a sérült tárgy (pl. TV közvetlenül az állvány előtt leverve, vagy távolabb eldobva)?</li>
+        <li><strong>Objektív ellenőrzés:</strong> Mit mutat az alkoholszonda mindkét félnél? Ki hívta először a 112-t, és milyen hangok hallatszanak a háttérben?</li>
+        <li><strong>Arányosság:</strong> A másik fél cselekménye támadás volt, vagy pánikreakció / menekülés / önvédelem?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. LÉPÉS: JOGI ÉS HELYSZÍNI KÖRÜLMÉNYEK -->
+  <div class="card">
+    <span class="step-badge">3. Lépés – Jogi minősítés & Helyszíni körülmények</span>
+    <h2>IMT (Hketv.) és Kapcsolati erőszak (Btk. 212/A. §) feltételei</h2>
+
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_rel_btk" />
+      <div class="check-label">
+        <strong>Btk. 212/A. § szerinti személyi kör fennáll</strong>
+        <span>Házastárs, volt házastárs, élettárs, volt élettárs, közös gyermek szülője (együttélés nélkül is!), vagy együtt élő hozzátartozó</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_rel_hketv" />
+      <div class="check-label">
+        <strong>Egyéb hozzátartozói viszony (Hketv.)</strong>
+        <span>Pl. külön élő szülő, testvér, nagyszülő, egyéb hozzátartozó</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_repeat" />
+      <div class="check-label">
+        <strong>Rendszeresség (legalább 2 alkalom)</strong>
+        <span>Korábban is történt bántalmazás, megalázás vagy erőszakos magatartás (feljelentés hiányában is számít!)</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_phys" />
+      <div class="check-label">
+        <strong>Tettlegesség / testi sértés / súlyos fenyegetés történt</strong>
+        <span>Jelenlegi vagy korábbi alkalommal (Btk. 212/A. § (2) bek. – hivatalból üldözendő)</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_noloc" />
+      <div class="check-label">
+        <strong>A lakás helyszíni megtekintése még nem történt meg</strong>
+        <span>Pl. létszámhiány vagy távolabbi igazoltatás miatt</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_dui" />
+      <div class="check-label">
+        <strong>Ittas járművezetés gyanúja (egyik vagy mindkét félnél)</strong>
+        <span>Alkoholos befolyásoltság alatti vezetés történt</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_kids_present" />
+      <div class="check-label">
+        <strong>Kiskorú gyermek a helyszínen volt (látta/hallotta)</strong>
+        <span>Közvetlen vagy közvetett veszélyeztetettség</span>
+      </div>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" class="cond-cb" id="c_kids_safe" />
+      <div class="check-label">
+        <strong>Kiskorú gyermek van, de biztonságos helyen tartózkodik</strong>
+        <span>Pl. rokonnál van az esemény idején</span>
+      </div>
+    </label>
+  </div>
+
+  <!-- 4. LÉPÉS: SZÜKSÉGES INTÉZKEDÉSEK ÉS INTÉZKEDÉSI TERV -->
+  <div class="card">
+    <span class="step-badge">4. Lépés – Elemzés és Intézkedési Terv</span>
+    <h2>Elemzés, jogi minősítés és szükséges rendőri intézkedések</h2>
+
+    <div id="riskBanner" class="summary-banner">
+      <div class="summary-title" id="riskLevelText">ALACSONY KOCKÁZAT (0 pont)</div>
+      <div id="legalSummaryText" style="font-size: 0.84rem;">Jelölje be a fenti szempontokat a személyre szabott intézkedési tervhez.</div>
+    </div>
+
+    <div id="actionPlanList"></div>
+
+    <div class="law-links" id="lawLinksContainer"></div>
+
+    <div class="action-buttons">
+      <button class="btn-print" onclick="printReport()">🖨️ Nyomtatás / Mentés PDF-be</button>
+      <button class="btn-copy" onclick="copyReportText()">📋 Szöveg másolása (Robotzsaru)</button>
+    </div>
+
+    <button class="reset-btn" onclick="resetAll()">Adatlap törlése (Új eset)</button>
+  </div>
+
+  <!-- NYOMTATÁSI ALÁÍRÁSOK -->
+  <div class="print-only-signatures">
+    <div>........................................................................<br>Sértett aláírása</div>
+    <div>........................................................................<br>Intézkedő rendőr aláírása</div>
+  </div>
+
+</div>
+
+<script>
+  const DEFAULT_LAWS = {
+    verzio: "2026.12.13 (Helyi)",
+    jogszabalyok: {
+      hketv: {
+        nev: "2009. évi LXXII. tv. (Hketv.)",
+        imt_idotartam_ora: 72,
+        birosagi_tavoltartas_max_nap: 120,
+        nyomkoveto_elerheto: true,
+        njt_url: "https://njt.jog.gov.hu/jogszabaly/2009-72-00-00"
+      },
+      btk_212a: {
+        nev: "Btk. 212/A. § (Kapcsolati erőszak)",
+        min_alkalom_rendszeresseg: 2,
+        maganinditvany_hatarido_nap: 30,
+        njt_url: "https://njt.jog.gov.hu/jogszabaly/2012-100-00-00"
+      },
+      be_kulonleges_banasmod: {
+        nev: "Be. – Különleges bánásmód",
+        automatikus_statusz: true
+      },
+      gyvt: {
+        nev: "Gyvt. 17. §",
+        jelzesi_hatarido_ora: 72
+      },
+      orfk_utasitas: {
+        nev: "2/2018. (I. 25.) ORFK utasítás"
+      }
+    }
+  };
+
+  let currentLaws = JSON.parse(localStorage.getItem('synced_laws')) || DEFAULT_LAWS;
+
+  function setDefaultDate() {
+    const dateInput = document.getElementById('caseDate');
+    if (!dateInput.value) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      dateInput.value = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}. ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+  }
+
+  async function syncLaws(manual = false) {
+    const statusEl = document.getElementById('syncStatus');
+    const printVerEl = document.getElementById('printLawVer');
+    try {
+      const response = await fetch('./jogszabalyok.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('Hálózati hiba');
+      const data = await response.json();
+      currentLaws = data;
+      localStorage.setItem('synced_laws', JSON.stringify(data));
+      statusEl.textContent = 'Jogszabályok szinkronizálva (' + data.verzio + ')';
+      if (printVerEl) printVerEl.textContent = data.verzio;
+      if (manual) alert('Jogszabályi adatbázis sikeresen frissítve! Verzió: ' + data.verzio);
+    } catch (e) {
+      statusEl.textContent = 'Offline mód – Mentett jogszabályok (' + currentLaws.verzio + ')';
+      if (printVerEl) printVerEl.textContent = currentLaws.verzio;
+      if (manual) alert('Nincs internetkapcsolat. Az alkalmazás a legutóbb szinkronizált offline adatbázist használja (' + currentLaws.verzio + ').');
+    }
+    evaluate();
+  }
+
+  function evaluate() {
+    let score = 0;
+    let hasRedFlag = false;
+
+    document.querySelectorAll('.risk-cb:checked').forEach(cb => {
+      score += parseInt(cb.dataset.pts || '0', 10);
+      if (cb.dataset.red === '1') hasRedFlag = true;
+    });
+
+    const isWordVsWord = document.getElementById('a_word').checked;
+    const isInitiator = document.getElementById('a_initiator').checked;
+    const isAggHistory = document.getElementById('a_history').checked;
+    const isDefensive = document.getElementById('a_defensive').checked;
+    const isManipulative = document.getElementById('a_manipulative').checked;
+    const isPhysTraces = document.getElementById('a_phys_traces').checked;
+
+    const isBtkRel = document.getElementById('c_rel_btk').checked;
+    const isHketvRel = document.getElementById('c_rel_hketv').checked;
+    const isRepeat = document.getElementById('c_repeat').checked || isAggHistory;
+    const isPhys = document.getElementById('c_phys').checked;
+    const isNoLoc = document.getElementById('c_noloc').checked;
+    const isDui = document.getElementById('c_dui').checked;
+    const isKidsPresent = document.getElementById('c_kids_present').checked;
+    const isKidsSafe = document.getElementById('c_kids_safe').checked;
+
+    const hketv = currentLaws.jogszabalyok.hketv;
+    const btk = currentLaws.jogszabalyok.btk_212a;
+    const gyvt = currentLaws.jogszabalyok.gyvt;
+
+    let level = 'low';
+    let levelTitle = 'ALACSONY KOCKÁZAT (' + score + ' pont)';
+    if (score >= 10 || hasRedFlag) {
+      level = 'high';
+      levelTitle = 'MAGAS / KRITIKUS KOCKÁZAT (' + score + ' pont' + (hasRedFlag ? ' + VÖRÖS ZÁSZLÓ!' : '') + ')';
+    } else if (score >= 5) {
+      level = 'medium';
+      levelTitle = 'KÖZEPES KOCKÁZAT (' + score + ' pont)';
+    }
+
+    const banner = document.getElementById('riskBanner');
+    banner.className = 'summary-banner' + (level === 'high' ? ' high' : (level === 'medium' ? ' medium' : ''));
+    document.getElementById('riskLevelText').textContent = levelTitle;
+
+    let legalNotes = [];
+    if (isBtkRel && isRepeat) {
+      if (isPhys) {
+        legalNotes.push('Btk. 212/A. § (2) bek. – Kapcsolati erőszak minősített esete (HIVATALBÓL üldözendő!).');
+      } else {
+        legalNotes.push('Btk. 212/A. § (1) bek. – Kapcsolati erőszak alapesete (Magánindítványra büntetendő, ' + btk.maganinditvany_hatarido_nap + ' napos határidő!).');
+      }
+    } else if (isBtkRel && !isRepeat) {
+      legalNotes.push('Egyszeri cselekmény: Btk. 212/A. § rendszeressége még nem áll fenn, de egyedi bűncselekmény/szabálysértés és IMT vizsgálandó.');
+    }
+    if (isBtkRel || isHketvRel) {
+      legalNotes.push(hketv.nev + ' személyi hatálya fennáll (' + hketv.imt_idotartam_ora + ' órás IMT alkalmazható).');
+    }
+    document.getElementById('legalSummaryText').textContent = legalNotes.length > 0 ? legalNotes.join(' ') : 'Válassza ki a kapcsolati viszonyt és a tényállási elemeket.';
+
+    const steps = [];
+
+    steps.push({
+      urgent: true,
+      style: 'urgent',
+      title: '1. Azonnali elkülönítés és biztonság (2/2018. ORFK utasítás)',
+      desc: 'A feleket egymástól hallótávolságon kívül (külön szolgálati gépkocsinál / helyiségben) kell meghallgatni, mielőtt összebeszélhetnének. Veszélyes eszközök (kés, fegyver) átvizsgálása kötelező.'
+    });
+
+    if (isWordVsWord || isInitiator || isDefensive || isManipulative || isPhysTraces) {
+      let aggDetails = [];
+      if (isInitiator) aggDetails.push('konfliktust kezdeményező/megjelenő fél azonosítása');
+      if (isAggHistory) aggDetails.push('korábbi erőszakos előélet figyelembevétele');
+      if (isDefensive) aggDetails.push('menekülő/segélykérő magatartás értékelése');
+      if (isManipulative) aggDetails.push('látszólagos higgadtság / sértett hiteltelenítésének kiszűrése');
+      if (isPhysTraces) aggDetails.push('tárgyi nyomok (becsapódás iránya, kábelek, sérülések) összevetése az állításokkal');
+
+      steps.push({
+        urgent: false,
+        style: 'purple',
+        title: '2. Elsődleges agresszor és ellentmondások tisztázása',
+        desc: 'Kölcsönös vádaskodás esetén az elsődleges agresszor megállapításához rögzíteni kell: ' + (aggDetails.length ? aggDetails.join(', ') : 'ki kezdeményezte a konfliktust, ki hívta a 112-t, és milyen objektív nyomok vannak') + '. A 112-es segélyhívás hangfelvételét és a környékbeli kamerafelvételeket be kell szerezni.'
+      });
+    }
+
+    if (isDui) {
+      steps.push({
+        urgent: true,
+        style: 'urgent',
+        title: '3. Ittas járművezetés miatti azonnali eljárás',
+        desc: 'Hiteles légalkoholmérő / mintavétel alkalmazása minden érintett járművezetőnél, vezetői engedély helyszíni elvétele és eljárás megindítása (Btk. 236. § / Szabs. tv. 220. §). Az ittas szonda eredménye az ellentmondások tisztázásában (pl. hamis vádaskodás kiszűrésében) is döntő bizonyíték.'
+      });
+    }
+
+    if (isBtkRel || isHketvRel || level !== 'low') {
+      steps.push({
+        urgent: level === 'high',
+        style: level === 'high' ? 'urgent' : '',
+        title: '4. Ideiglenes Megelőző Távoltartás (IMT – ' + hketv.imt_idotartam_ora + ' óra)',
+        desc: (level === 'high' || level === 'medium' || isWordVsWord)
+          ? 'HIVATALBÓL kezdeményezendő az elsődleges agresszorral szemben! Az IMT elrendeléséhez „megalapozott következtetés” is elegendő (szó áll szemben szóval helyzetben, hajnali háborgatásnál és előzményi bántalmazásnál is indokolt). Azonnali ügyeleti jelzés szükséges.'
+          : 'Mérlegelendő a tények alapján; súlyos fenyegetés vagy erőszak gyanúja esetén hivatalból kezdeményezendő.'
+      });
+    }
+
+    if (isNoLoc) {
+      steps.push({
+        urgent: true,
+        style: 'urgent',
+        title: '5. Halasztott lakásszemle és helyszínbiztosítás elrendelése',
+        desc: 'Mivel a lakás megtekintése még nem történt meg, utasítani kell a sértettet, hogy a lakásban semmihez ne nyúljon (tárgyak, törések, eldobott/levert tárgyak helyzete), és ügyeleti úton haladéktalanul intézkedni kell az utólagos fotódokumentációra/szemlére.'
+      });
+    }
+
+    if (isBtkRel && isRepeat) {
+      steps.push({
+        urgent: isPhys,
+        style: isPhys ? 'urgent' : '',
+        title: '6. Büntetőeljárás: Kapcsolati erőszak (Btk. 212/A. §)',
+        desc: isPhys
+          ? 'A rendszeresség (min. 2 alkalom) és a tettlegesség/súlyos fenyegetés miatt HIVATALBÓL üldözendő bűncselekmény. Előállítás és büntetőeljárás megindítása szükséges. A sértett a Be. alapján automatikusan különleges bánásmódot igénylő személynek minősül.'
+          : 'Tettlegesség nélküli rendszeres lelki/gazdasági erőszak esetén a sértettet tájékoztatni kell a ' + btk.maganinditvany_hatarido_nap + ' napos jogvesztő magánindítványi határidőről, és nyilatkoztatni kell.'
+      });
+    } else if (isPhys || document.getElementById('r_stalk').checked) {
+      steps.push({
+        urgent: false,
+        style: '',
+        title: '6. Egyedi bűncselekmények / szabálysértések vizsgálata',
+        desc: 'Garázdaság, közúti veszélyeztetés (hivatalból), illetve könnyű testi sértés vagy zaklatás (magánindítvány – ' + btk.maganinditvany_hatarido_nap + ' nap) rögzítése.'
+      });
+    }
+
+    if (isKidsPresent || isKidsSafe) {
+      steps.push({
+        urgent: isKidsPresent,
+        style: isKidsPresent ? 'urgent' : '',
+        title: '7. Gyermekvédelmi jelzési kötelezettség (' + gyvt.nev + ')',
+        desc: isKidsPresent
+          ? 'A kiskorú(ak) jelenléte veszélyeztetettséget alapoz meg! KÖTELEZŐ jelzés a gyermekjóléti szolgálatnak ' + gyvt.jelzesi_hatarido_ora + ' órán belül. Közvetlen veszély esetén ideiglenes hatályú elhelyezés vizsgálata.'
+          : 'A gyermekek jelenleg biztonságos helyen vannak, de a szülők közötti súlyos konfliktus / ittas vezetés miatt ' + gyvt.jelzesi_hatarido_ora + ' órán belül jelzést kell küldeni a gyermekjóléti szolgálatnak.'
+      });
+    }
+
+    steps.push({
+      urgent: false,
+      style: '',
+      title: '8. Kötelező sértetti tájékoztatás (Hatályos szabályok)',
+      desc: 'Tájékoztatás a bíróság által elrendelhető legfeljebb ' + hketv.birosagi_tavoltartas_max_nap + ' napos megelőző távoltartásról és a nyomkövető (technikai eszköz) lehetőségéről, az automatikus különleges bánásmódról, valamint írásos tájékoztató átadása (OKIT, Áldozatsegítő Központok).'
+    });
+
+    const listEl = document.getElementById('actionPlanList');
+    listEl.innerHTML = steps.map(s => `
+      <div class="plan-step ${s.style}">
+        <div class="plan-step-title">${s.title}</div>
+        <p class="plan-step-desc">${s.desc}</p>
+      </div>
+    `).join('');
+
+    const linksEl = document.getElementById('lawLinksContainer');
+    linksEl.innerHTML = `
+      <a class="law-link" href="${hketv.njt_url}" target="_blank" rel="noopener">NJT: Hketv. (Távoltartás)</a>
+      <a class="law-link" href="${btk.njt_url}" target="_blank" rel="noopener">NJT: Btk. (Kapcsolati erőszak)</a>
+    `;
+  }
+
+  function printReport() {
+    window.print();
+  }
+
+  function copyReportText() {
+    const caseId = document.getElementById('caseId').value || 'Nincs megadva';
+    const caseDate = document.getElementById('caseDate').value || 'Nincs megadva';
+    const caseLocation = document.getElementById('caseLocation').value || 'Nincs megadva';
+    const officerName = document.getElementById('officerName').value || 'Nincs megadva';
+    const notes = document.getElementById('contradictionNotes').value.trim();
+    const riskLevel = document.getElementById('riskLevelText').textContent;
+    const legalSummary = document.getElementById('legalSummaryText').textContent;
+
+    const checkedRisks = [];
+    document.querySelectorAll('.risk-cb:checked').forEach(cb => {
+      const title = cb.parentElement.querySelector('strong').textContent;
+      checkedRisks.push('- ' + title + ' (+' + cb.dataset.pts + ' p)');
+    });
+
+    const checkedAgg = [];
+    document.querySelectorAll('.agg-cb:checked').forEach(cb => {
+      const title = cb.parentElement.querySelector('strong').textContent;
+      checkedAgg.push('- ' + title);
+    });
+
+    const checkedConds = [];
+    document.querySelectorAll('.cond-cb:checked').forEach(cb => {
+      const title = cb.parentElement.querySelector('strong').textContent;
+      checkedConds.push('- ' + title);
+    });
+
+    const planSteps = [];
+    document.querySelectorAll('#actionPlanList .plan-step').forEach(step => {
+      const t = step.querySelector('.plan-step-title').textContent;
+      const d = step.querySelector('.plan-step-desc').textContent;
+      planSteps.push(t + '\n  ' + d);
+    });
+
+    const reportLines = [
+      'HELYSZÍNI KOCKÁZATÉRTÉKELÉS, ELSŐDLEGES AGRESSZOR VIZSGÁLAT ÉS INTÉZKEDÉSI TERV',
+      'Ügyszám: ' + caseId + ' | Időpont: ' + caseDate,
+      'Helyszín: ' + caseLocation,
+      'Intézkedő: ' + officerName,
+      '--------------------------------------------------',
+      'KOCKÁZATI BESOROLÁS: ' + riskLevel,
+      'JOGI MINŐSÍTÉS: ' + legalSummary,
+      '',
+      '1. JELÖLT KOCKÁZATI TÉNYEZŐK:',
+      checkedRisks.length ? checkedRisks.join('\n') : '- Nincs jelölt kockázati tényező',
+      '',
+      '2. ELSŐDLEGES AGRESSZOR ÉS ELLENTMONDÁSOK VIZSGÁLATA:',
+      checkedAgg.length ? checkedAgg.join('\n') : '- Nincs jelölt tétel'
+    ];
+
+    if (notes) {
+      reportLines.push('Helyszíni megjegyzés: ' + notes);
+    }
+
+    reportLines.push(
+      '',
+      '3. HELYSZÍNI ÉS JOGI KÖRÜLMÉNYEK:',
+      checkedConds.length ? checkedConds.join('\n') : '- Nincs jelölt körülmény',
+      '',
+      '4. SZÜKSÉGES RENDŐRI INTÉZKEDÉSEK:',
+      planSteps.join('\n\n')
+    );
+
+    navigator.clipboard.writeText(reportLines.join('\n')).then(() => {
+      alert('A teljes kitöltött kockázatértékelés és intézkedési terv a vágólapra másolva!');
+    }).catch(() => {
+      alert('Nem sikerült a vágólapra másolás, használja a Nyomtatás / Mentés PDF-be gombot.');
+    });
+  }
+
+  function resetAll() {
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.getElementById('caseId').value = '';
+    document.getElementById('caseLocation').value = '';
+    document.getElementById('officerName').value = '';
+    document.getElementById('contradictionNotes').value = '';
+    setDefaultDate();
+    evaluate();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', evaluate);
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  setDefaultDate();
+  syncLaws(false);
+</script>
+</body>
+</html>
