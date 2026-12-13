@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kockázatfelmérő & Intézkedési Terv (v2026.8.0)</title>
+  <title>Kockázatfelmérő & Intézkedési Terv (v2026.10.0)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a8a" />
   <style>
@@ -36,8 +36,9 @@
       color: white;
       border: 1px solid rgba(255,255,255,0.4);
       border-radius: 6px;
-      padding: 6px 10px;
+      padding: 8px 12px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
     .container { max-width: 820px; margin: 14px auto 40px; padding: 0 12px; }
@@ -70,9 +71,9 @@
     .meta-block { margin-bottom: 12px; }
     .meta-block label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .req { color: #dc2626; font-weight: bold; }
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="datetime-local"], select, textarea {
       width: 100%;
-      padding: 9px 10px;
+      padding: 10px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 14px;
@@ -80,50 +81,33 @@
       background: white;
       color: #0f172a;
     }
-    .date-row {
-      display: grid;
-      grid-template-columns: 1.2fr 1.4fr 0.9fr 0.9fr 0.9fr;
-      gap: 6px;
-    }
-    .addr-grid {
-      display: grid;
-      grid-template-columns: 110px 1fr;
+    .date-picker-row {
+      display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      align-items: center;
+    }
+    .btn-cal {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .addr-grid-2 {
       display: grid;
-      grid-template-columns: 1fr 110px;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-bottom: 8px;
     }
-    .ac-wrapper { position: relative; }
-    .ac-list {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: white;
-      border: 1px solid #94a3b8;
-      border-top: none;
-      border-radius: 0 0 8px 8px;
-      max-height: 240px;
-      overflow-y: auto;
-      z-index: 200;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
-      display: none;
+    @media (max-width: 520px) {
+      .addr-grid-2 { grid-template-columns: 1fr; }
     }
-    .ac-item {
-      padding: 10px 12px;
-      font-size: 13px;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-    }
-    .ac-item:hover, .ac-item:active { background: #eff6ff; }
-    .ac-item strong { color: #1e3a8a; display: block; }
-    .ac-item span { color: #64748b; font-size: 12px; }
-    .addr-status { font-size: 11px; margin-top: 4px; color: #475569; }
-    .addr-status.error { color: #dc2626; font-weight: 600; }
-    .addr-status.ok { color: #15803d; font-weight: 600; }
+    .addr-status { font-size: 12px; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #f8fafc; color: #475569; }
+    .addr-status.error { background: #fef2f2; color: #dc2626; font-weight: 600; }
+    .addr-status.ok { background: #f0fdf4; color: #15803d; font-weight: 600; }
     .group-title {
       font-size: 13px;
       font-weight: 700;
@@ -209,13 +193,9 @@
     .refs a { display: inline-block; margin: 4px 8px 4px 0; font-size: 12px; color: #1e3a8a; }
     .print-only, .print-box { display: none; }
 
-    @media (max-width: 520px) {
-      .date-row { grid-template-columns: 1fr 1fr 1fr; }
-    }
-
     @media print {
       body { background: white; font-size: 11pt; }
-      header, .actions-bar, .no-print, .ac-list { display: none !important; }
+      header, .actions-bar, .no-print, .btn-cal { display: none !important; }
       .print-only { display: block !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { box-shadow: none; border: 1px solid #94a3b8; padding: 10px 12px; margin-bottom: 10px; break-inside: avoid; }
@@ -232,7 +212,7 @@
         margin-top: 2px;
         flex-shrink: 0;
       }
-      input[type="text"], select, textarea {
+      input[type="text"], input[type="datetime-local"], select, textarea {
         border: none;
         border-bottom: 1px dotted #000;
         border-radius: 0;
@@ -248,9 +228,9 @@
 <header>
   <div>
     <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Verzió: v2026.8.0 (Kész)</div>
+    <div class="sync-bar" id="syncStatus">Verzió: v2026.10.0 (Betöltés...)</div>
   </div>
-  <button class="btn-sync" type="button" onclick="window.appSync()">↻ Szinkronizálás</button>
+  <button class="btn-sync" type="button" onclick="syncRules()">↻ Szinkronizálás</button>
 </header>
 
 <div class="container">
@@ -270,84 +250,44 @@
     </div>
 
     <div class="meta-block">
-      <label>Intézkedés dátuma és pontos ideje (Év / Hó / Nap / Óra / Perc)</label>
-      <div class="date-row">
-        <select id="selYear">
-          <option value="2025">2025.</option>
-          <option value="2026" selected>2026.</option>
-          <option value="2027">2027.</option>
-          <option value="2028">2028.</option>
-          <option value="2029">2029.</option>
-          <option value="2030">2030.</option>
-        </select>
-        <select id="selMonth">
-          <option value="01">01 - Január</option>
-          <option value="02">02 - Február</option>
-          <option value="03">03 - Március</option>
-          <option value="04">04 - Április</option>
-          <option value="05">05 - Május</option>
-          <option value="06">06 - Június</option>
-          <option value="07">07 - Július</option>
-          <option value="08">08 - Augusztus</option>
-          <option value="09">09 - Szeptember</option>
-          <option value="10">10 - Október</option>
-          <option value="11">11 - November</option>
-          <option value="12" selected>12 - December</option>
-        </select>
-        <select id="selDay">
-          <option value="01">01.</option><option value="02">02.</option><option value="03">03.</option><option value="04">04.</option><option value="05">05.</option>
-          <option value="06">06.</option><option value="07">07.</option><option value="08">08.</option><option value="09">09.</option><option value="10">10.</option>
-          <option value="11">11.</option><option value="12">12.</option><option value="13" selected>13.</option><option value="14">14.</option><option value="15">15.</option>
-          <option value="16">16.</option><option value="17">17.</option><option value="18">18.</option><option value="19">19.</option><option value="20">20.</option>
-          <option value="21">21.</option><option value="22">22.</option><option value="23">23.</option><option value="24">24.</option><option value="25">25.</option>
-          <option value="26">26.</option><option value="27">27.</option><option value="28">28.</option><option value="29">29.</option><option value="30">30.</option>
-          <option value="31">31.</option>
-        </select>
-        <select id="selHour">
-          <option value="00">00 óra</option><option value="01">01 óra</option><option value="02">02 óra</option><option value="03">03 óra</option>
-          <option value="04">04 óra</option><option value="05">05 óra</option><option value="06">06 óra</option><option value="07">07 óra</option>
-          <option value="08">08 óra</option><option value="09">09 óra</option><option value="10">10 óra</option><option value="11" selected>11 óra</option>
-          <option value="12">12 óra</option><option value="13">13 óra</option><option value="14">14 óra</option><option value="15">15 óra</option>
-          <option value="16">16 óra</option><option value="17">17 óra</option><option value="18">18 óra</option><option value="19">19 óra</option>
-          <option value="20">20 óra</option><option value="21">21 óra</option><option value="22">22 óra</option><option value="23">23 óra</option>
-        </select>
-        <select id="selMin">
-          <option value="00" selected>00 perc</option><option value="05">05 perc</option><option value="10">10 perc</option><option value="15">15 perc</option>
-          <option value="20">20 perc</option><option value="25">25 perc</option><option value="30">30 perc</option><option value="35">35 perc</option>
-          <option value="40">40 perc</option><option value="45">45 perc</option><option value="50">50 perc</option><option value="55">55 perc</option>
-        </select>
+      <label>Intézkedés dátuma és pontos ideje (Kattintson a naptár ikonra) <span class="req">*</span></label>
+      <div class="date-picker-row">
+        <input type="datetime-local" id="caseDateTime" onchange="validateAddress()" />
+        <button type="button" class="btn-cal no-print" onclick="openDatePicker()" title="Naptár megnyitása">📅</button>
       </div>
     </div>
 
     <div class="meta-block">
-      <label>Helyszín keresése térképadatbázisból (OpenStreetMap javaslatok):</label>
-      <div class="ac-wrapper no-print">
-        <input type="text" id="addrSearch" oninput="window.appSearchAddr(this.value)" placeholder="Írja be a címet (pl. Kadarkút Petőfi Sándor utca 12)..." autocomplete="off" />
-        <div class="ac-list" id="acList"></div>
-      </div>
-      <div id="searchHint" style="font-size:11px; color:#64748b; margin: 4px 0 8px;">Legalább 3 karakter beírása után jelennek meg a térképes címjavaslatok, vagy kézzel is kitölthető:</div>
-
-      <div class="addr-grid">
+      <label>Helyszín kiválasztása (Csak választható opciók) <span class="req">*</span></label>
+      <div class="addr-grid-2">
         <div>
-          <label>Ir. szám <span class="req">*</span></label>
-          <input type="text" id="addrZip" oninput="window.appValidateAddr()" maxlength="4" inputmode="numeric" placeholder="pl. 7530" />
+          <label>1. Irányítószám <span class="req">*</span></label>
+          <select id="selZip" onchange="onZipChange()">
+            <option value="">-- Válasszon irányítószámot --</option>
+          </select>
         </div>
         <div>
-          <label>Település <span class="req">*</span></label>
-          <input type="text" id="addrCity" oninput="window.appValidateAddr()" placeholder="pl. Kadarkút" />
+          <label>2. Település <span class="req">*</span></label>
+          <select id="selCity" onchange="onCityChange()">
+            <option value="">-- Előbb válasszon ir. számot --</option>
+          </select>
         </div>
       </div>
       <div class="addr-grid-2">
         <div>
-          <label>Utca / Közterület <span class="req">*</span></label>
-          <input type="text" id="addrStreet" oninput="window.appValidateAddr()" placeholder="pl. Petőfi Sándor utca" />
+          <label>3. Közterület / Utca <span class="req">*</span></label>
+          <select id="selStreet" onchange="validateAddress()">
+            <option value="">-- Válasszon közterületet --</option>
+          </select>
         </div>
         <div>
-          <label>Házszám (opc.)</label>
-          <input type="text" id="addrNum" oninput="window.appValidateAddr()" placeholder="pl. 12/A" />
+          <label>4. Házszám (opcionális)</label>
+          <select id="selHouseNum" onchange="validateAddress()">
+            <option value="">-- Nincs / Nem kötelező --</option>
+          </select>
         </div>
       </div>
-      <div class="addr-status" id="addrStatus">Kötelező mezők (*): Irányítószám, Település, Utca.</div>
+      <div class="addr-status" id="addrStatus">Kötelező mezők (*): Irányítószám, Település, Közterület.</div>
     </div>
 
     <div class="meta-block" style="margin-bottom:0;">
@@ -361,22 +301,22 @@
     <h2><span><span class="step-badge">1. LÉPÉS</span>Kockázatfelmérés (Veszélyeztetettség)</span> <span id="scoreBadge" style="font-size:13px;">0 pont</span></h2>
 
     <div class="group-title group-red">Kritikus életveszély-indikátorok (+3 pont / tétel – Vörös zászló)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fojtogatás, nyak szorongatása vagy légzés akadályozása" onchange="window.appCalc()" /><span class="check-text">Fojtogatás, nyak szorongatása vagy légzés akadályozása<span class="check-sub">Kiemelt életveszély-indikátor, külsérelmi nyom hiányában is</span></span><span class="pts pts-3">+3 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fegyver vagy élet kioltására alkalmas eszköz használata / fenyegetése" onchange="window.appCalc()" /><span class="check-text">Fegyver vagy élet kioltására alkalmas veszélyes eszköz használata / azzal való fenyegetés<span class="check-sub">Lőfegyver, szúró-vágó eszköz, súlyos tárgy dobása vagy kilátásba helyezése</span></span><span class="pts pts-3">+3 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Megöléssel, súlyos csonkítással vagy kiterjesztett öngyilkossággal való fenyegetés" onchange="window.appCalc()" /><span class="check-text">Megöléssel vagy öngyilkossággal való fenyegetőzés<span class="check-sub">Sértett, gyermekek vagy saját maga ellen irányuló halálos fenyegetés</span></span><span class="pts pts-3">+3 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fojtogatás, nyak szorongatása vagy légzés akadályozása" onchange="recalc()" /><span class="check-text">Fojtogatás, nyak szorongatása vagy légzés akadályozása<span class="check-sub">Kiemelt életveszély-indikátor, külsérelmi nyom hiányában is</span></span><span class="pts pts-3">+3 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Fegyver vagy élet kioltására alkalmas eszköz használata / fenyegetése" onchange="recalc()" /><span class="check-text">Fegyver vagy élet kioltására alkalmas veszélyes eszköz használata / azzal való fenyegetés<span class="check-sub">Lőfegyver, szúró-vágó eszköz, súlyos tárgy dobása vagy kilátásba helyezése</span></span><span class="pts pts-3">+3 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="3" data-red="1" data-label="Megöléssel, súlyos csonkítással vagy kiterjesztett öngyilkossággal való fenyegetés" onchange="recalc()" /><span class="check-text">Megöléssel vagy öngyilkossággal való fenyegetőzés<span class="check-sub">Sértett, gyermekek vagy saját maga ellen irányuló halálos fenyegetés</span></span><span class="pts pts-3">+3 p</span></label>
 
     <div class="group-title group-amber">Kiemelt eszkalációs és sérülékenységi tényezők (+2 pont / tétel)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Különválás, válás vagy kapcsolat megszakítása folyamatban / közelmúltban" onchange="window.appCalc()" /><span class="check-text">Különválás, válás vagy a kapcsolat lezárása folyamatban / közelmúltban<span class="check-sub">A bántalmazó kontrollvesztése miatt statisztikailag kiemelt kockázati időszak</span></span><span class="pts pts-2">+2 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)" onchange="window.appCalc()" /><span class="check-text">Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)<span class="check-sub">Rövidebb időközönként, durvább módon elkövetett bántalmazások</span></span><span class="pts pts-2">+2 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Korábbi fizikai bántalmazás(ok) vagy rendőri intézkedés" onchange="window.appCalc()" /><span class="check-text">Korábbi fizikai vagy súlyos lelki bántalmazás(ok) előzménye<span class="check-sub">Akkor is releváns, ha korábban nem indult eljárás vagy nem készült látlelet</span></span><span class="pts pts-2">+2 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Várandósság, csecsemő vagy kiszolgáltatott személy érintettsége" onchange="window.appCalc()" /><span class="check-text">Várandósság, csecsemő, kisgyermek vagy idős/beteg hozzátartozó érintettsége<span class="check-sub">Fokozott testi és lelki sérülékenység</span></span><span class="pts pts-2">+2 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Szexuális erőszak, kényszerítés vagy személyi szabadság korlátozása" onchange="window.appCalc()" /><span class="check-text">Szexuális kényszerítés vagy személyi szabadság korlátozása<span class="check-sub">Bezárás, mozgás akadályozása, telefon/kulcs elvétele</span></span><span class="pts pts-2">+2 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Zaklatás, követés vagy korábbi távoltartás megszegése" onchange="window.appCalc()" /><span class="check-text">Folyamatos zaklatás, megfigyelés, követés vagy távoltartás megszegése<span class="check-sub">Hívásokkal, üzenetekkel vagy személyes megjelenéssel történő háborgatás</span></span><span class="pts pts-2">+2 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Különválás, válás vagy kapcsolat megszakítása folyamatban / közelmúltban" onchange="recalc()" /><span class="check-text">Különválás, válás vagy a kapcsolat lezárása folyamatban / közelmúltban<span class="check-sub">A bántalmazó kontrollvesztése miatt statisztikailag kiemelt kockázati időszak</span></span><span class="pts pts-2">+2 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)" onchange="recalc()" /><span class="check-text">Az erőszak gyakoriságának vagy súlyosságának fokozódása (eszkaláció)<span class="check-sub">Rövidebb időközönként, durvább módon elkövetett bántalmazások</span></span><span class="pts pts-2">+2 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Korábbi fizikai bántalmazás(ok) vagy rendőri intézkedés" onchange="recalc()" /><span class="check-text">Korábbi fizikai vagy súlyos lelki bántalmazás(ok) előzménye<span class="check-sub">Akkor is releváns, ha korábban nem indult eljárás vagy nem készült látlelet</span></span><span class="pts pts-2">+2 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Várandósság, csecsemő vagy kiszolgáltatott személy érintettsége" onchange="recalc()" /><span class="check-text">Várandósság, csecsemő, kisgyermek vagy idős/beteg hozzátartozó érintettsége<span class="check-sub">Fokozott testi és lelki sérülékenység</span></span><span class="pts pts-2">+2 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Szexuális erőszak, kényszerítés vagy személyi szabadság korlátozása" onchange="recalc()" /><span class="check-text">Szexuális kényszerítés vagy személyi szabadság korlátozása<span class="check-sub">Bezárás, mozgás akadályozása, telefon/kulcs elvétele</span></span><span class="pts pts-2">+2 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="2" data-label="Zaklatás, követés vagy korábbi távoltartás megszegése" onchange="recalc()" /><span class="check-text">Folyamatos zaklatás, megfigyelés, követés vagy távoltartás megszegése<span class="check-sub">Hívásokkal, üzenetekkel vagy személyes megjelenéssel történő háborgatás</span></span><span class="pts pts-2">+2 p</span></label>
 
     <div class="group-title group-blue">Háttér- és kockázatnövelő tényezők (+1 pont / tétel)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Alkohol-, kábítószer-függőség vagy kezeletlen pszichiátriai probléma" onchange="window.appCalc()" /><span class="check-text">Alkohol-, szerhasználat vagy kezeletlen pszichés zavar a bántalmazónál<span class="check-sub">Akut ittas/bódult állapot vagy tartós függőség</span></span><span class="pts">+1 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett elszigetelése (izoláció) és anyagi függőségben tartása" onchange="window.appCalc()" /><span class="check-text">Sértett elszigetelése a családtól/barátoktól vagy anyagi ellehetetlenítése<span class="check-sub">Pénz, iratok elvétele, munkavégzés vagy kapcsolattartás tiltása</span></span><span class="pts">+1 p</span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett saját, súlyos szubjektív félelme a további bántalmazástól" onchange="window.appCalc()" /><span class="check-text">Sértett kifejezett félelme a további bántalmazástól vagy bosszútól<span class="check-sub">A sértett saját veszélyérzete fontos kiegészítő indikátor</span></span><span class="pts">+1 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Alkohol-, kábítószer-függőség vagy kezeletlen pszichiátriai probléma" onchange="recalc()" /><span class="check-text">Alkohol-, szerhasználat vagy kezeletlen pszichés zavar a bántalmazónál<span class="check-sub">Akut ittas/bódult állapot vagy tartós függőség</span></span><span class="pts">+1 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett elszigetelése (izoláció) és anyagi függőségben tartása" onchange="recalc()" /><span class="check-text">Sértett elszigetelése a családtól/barátoktól vagy anyagi ellehetetlenítése<span class="check-sub">Pénz, iratok elvétele, munkavégzés vagy kapcsolattartás tiltása</span></span><span class="pts">+1 p</span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" class="risk-cb" data-pts="1" data-label="Sértett saját, súlyos szubjektív félelme a további bántalmazástól" onchange="recalc()" /><span class="check-text">Sértett kifejezett félelme a további bántalmazástól vagy bosszútól<span class="check-sub">A sértett saját veszélyérzete fontos kiegészítő indikátor</span></span><span class="pts">+1 p</span></label>
   </div>
 
   <!-- 2. LÉPÉS -->
@@ -384,18 +324,18 @@
     <h2><span><span class="step-badge">2. LÉPÉS</span>Jogi feltételek & Helyszíni körülmények</span></h2>
 
     <div class="group-title group-blue">A) Személyi hatály és tényállási elemek (Hketv. & Btk. 212/A. §)</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relNarrow" onchange="window.appCalc()" /><span class="check-text">Btk. 212/A. § szerinti szűkebb kapcsolati kör fennáll<span class="check-sub">Házastárs, volt házastárs, élettárs, volt élettárs, közös gyermek szülője (együttélés nélkül is!), illetve együtt élő hozzátartozó</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relBroad" onchange="window.appCalc()" /><span class="check-text">Hketv. szerinti tágabb hozzátartozói viszony fennáll (távoltartáshoz)<span class="check-sub">Egyeneságbeli rokon, testvér, örökbefogadó/nevelőszülő, gyám, gondnok stb.</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="isRegular" onchange="window.appCalc()" /><span class="check-text">Rendszeresség megállapítható (legalább 2 alkalom)<span class="check-sub">A mostani esemény mellett legalább egy korábbi bántalmazó/megalázó magatartás is történt</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPhysical" onchange="window.appCalc()" /><span class="check-text">Tettleges bántalmazás / testi sértés / súlyos fenyegetés történt (most vagy korábban)<span class="check-sub">Rendszeresség esetén a Btk. 212/A. § (2) bek. szerinti hivatalból üldözendő minősített esetet alapozhatja meg</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPsychEcon" onchange="window.appCalc()" /><span class="check-text">Emberi méltóságot súlyosan sértő, megalázó vagy gazdasági erőszak történt<span class="check-sub">Tettlegesség nélküli rendszeres elkövetésnél Btk. 212/A. § (1) bek. – magánindítványra büntetendő</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relNarrow" onchange="recalc()" /><span class="check-text">Btk. 212/A. § szerinti szűkebb kapcsolati kör fennáll<span class="check-sub">Házastárs, volt házastárs, élettárs, volt élettárs, közös gyermek szülője (együttélés nélkül is!), illetve együtt élő hozzátartozó</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="relBroad" onchange="recalc()" /><span class="check-text">Hketv. szerinti tágabb hozzátartozói viszony fennáll (távoltartáshoz)<span class="check-sub">Egyeneságbeli rokon, testvér, örökbefogadó/nevelőszülő, gyám, gondnok stb.</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="isRegular" onchange="recalc()" /><span class="check-text">Rendszeresség megállapítható (legalább 2 alkalom)<span class="check-sub">A mostani esemény mellett legalább egy korábbi bántalmazó/megalázó magatartás is történt</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPhysical" onchange="recalc()" /><span class="check-text">Tettleges bántalmazás / testi sértés / súlyos fenyegetés történt (most vagy korábban)<span class="check-sub">Rendszeresség esetén a Btk. 212/A. § (2) bek. szerinti hivatalból üldözendő minősített esetet alapozhatja meg</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasPsychEcon" onchange="recalc()" /><span class="check-text">Emberi méltóságot súlyosan sértő, megalázó vagy gazdasági erőszak történt<span class="check-sub">Tettlegesség nélküli rendszeres elkövetésnél Btk. 212/A. § (1) bek. – magánindítványra büntetendő</span></span></label>
 
     <div class="group-title group-amber">B) Speciális helyszíni körülmények és bizonyítási szempontok</div>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasMinors" onchange="window.appCalc()" /><span class="check-text">Kiskorú gyermek(ek) érintettek a családban<span class="check-sub">Jelen voltak, hallották az eseményt, vagy a szülők közötti súlyos konfliktus veszélyezteti őket (Gyvt. 17. §)</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="mutualClaims" onchange="window.appCalc()" /><span class="check-text">„Szó áll szemben szóval” / Kölcsönös vádaskodás a felek között<span class="check-sub">Nincs független szemtanú, mindkét fél a másikat jelöli meg támadóként</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="delayedScene" onchange="window.appCalc()" /><span class="check-text">Az elkövetési helyszín (lakás) azonnali megtekintése akadályozott / halasztott<span class="check-sub">Pl. feleket a lakástól távol vonták intézkedés alá, vagy létszámhiány miatt utólagos szemle szükséges</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="primaryAggressor" onchange="window.appCalc()" /><span class="check-text">Elsődleges agresszor azonosítható a körülményekből<span class="check-sub">Kezdeményező fellépés (felkeresés, követés), erőfölény, korábbi előélet vagy tárgyi nyomok ellentmondásai alapján</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="intoxicated" onchange="window.appCalc()" /><span class="check-text">Ittas vagy bódult állapot észlelhető (egyik vagy mindkét félnél)<span class="check-sub">Alkoholszondás ellenőrzés és a szavahihetőség/járművezetés vizsgálata szükséges</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasMinors" onchange="recalc()" /><span class="check-text">Kiskorú gyermek(ek) érintettek a családban<span class="check-sub">Jelen voltak, hallották az eseményt, vagy a szülők közötti súlyos konfliktus veszélyezteti őket (Gyvt. 17. §)</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="mutualClaims" onchange="recalc()" /><span class="check-text">„Szó áll szemben szóval” / Kölcsönös vádaskodás a felek között<span class="check-sub">Nincs független szemtanú, mindkét fél a másikat jelöli meg támadóként</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="delayedScene" onchange="recalc()" /><span class="check-text">Az elkövetési helyszín (lakás) azonnali megtekintése akadályozott / halasztott<span class="check-sub">Pl. feleket a lakástól távol vonták intézkedés alá, vagy létszámhiány miatt utólagos szemle szükséges</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="primaryAggressor" onchange="recalc()" /><span class="check-text">Elsődleges agresszor azonosítható a körülményekből<span class="check-sub">Kezdeményező fellépés (felkeresés, követés), erőfölény, korábbi előélet vagy tárgyi nyomok ellentmondásai alapján</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="intoxicated" onchange="recalc()" /><span class="check-text">Ittas vagy bódult állapot észlelhető (egyik vagy mindkét félnél)<span class="check-sub">Alkoholszondás ellenőrzés és a szavahihetőség/járművezetés vizsgálata szükséges</span></span></label>
 
     <div style="margin-top: 12px;">
       <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Helyszíni tárgyi nyomok, ellentmondások, megjegyzések rögzítése:</label>
@@ -419,9 +359,9 @@
     </div>
 
     <div class="actions-bar no-print">
-      <button class="btn btn-print" type="button" onclick="window.appPrint()">🖨️ Nyomtatás / Mentés PDF-be</button>
-      <button class="btn btn-copy" type="button" onclick="window.appCopy()">📋 Szöveg másolása (Robotzsaru)</button>
-      <button class="btn btn-reset" type="button" onclick="window.appReset()">↺ Adatlap törlése</button>
+      <button class="btn btn-print" type="button" onclick="doPrint()">🖨️ Nyomtatás / Mentés PDF-be</button>
+      <button class="btn btn-copy" type="button" onclick="doCopy()">📋 Szöveg másolása (Robotzsaru)</button>
+      <button class="btn btn-reset" type="button" onclick="doReset()">↺ Adatlap törlése</button>
     </div>
 
     <div class="print-only">
@@ -435,360 +375,469 @@
 </div>
 
 <script>
-var currentRules = {
-  version: "2026.8.0",
-  last_updated: "2026-12-13",
-  rules: {
-    imt_hours: 72,
-    court_restraining_max_days: 120,
-    private_motion_days: 30,
-    child_welfare_alert_hours: 72,
-    electronic_monitoring_available: true,
-    automatic_special_treatment: true
-  },
-  references: [
-    { title: "2009. évi LXXII. törvény (Hketv.)", url: "https://njt.jog.gov.hu/jogszabaly/2009-72-00-00" },
-    { title: "Btk. 212/A. § – Kapcsolati erőszak", url: "https://njt.jog.gov.hu/jogszabaly/2012-100-00-00" },
-    { title: "2/2018. (I. 25.) ORFK utasítás", url: "https://njt.jog.gov.hu" },
-    { title: "1997. évi XXXI. törvény (Gyvt. 17. §)", url: "https://njt.jog.gov.hu/jogszabaly/1997-31-00-00" }
-  ]
-};
+  var currentRules = {
+    version: "2026.10.0",
+    last_updated: "2026-12-13",
+    rules: {
+      imt_hours: 72,
+      court_restraining_max_days: 120,
+      private_motion_days: 30,
+      child_welfare_alert_hours: 72,
+      electronic_monitoring_available: true,
+      automatic_special_treatment: true
+    },
+    references: [
+      { title: "2009. évi LXXII. törvény (Hketv.)", url: "https://njt.jog.gov.hu/jogszabaly/2009-72-00-00" },
+      { title: "Btk. 212/A. § – Kapcsolati erőszak", url: "https://njt.jog.gov.hu/jogszabaly/2012-100-00-00" },
+      { title: "2/2018. (I. 25.) ORFK utasítás", url: "https://njt.jog.gov.hu" },
+      { title: "1997. évi XXXI. törvény (Gyvt. 17. §)", url: "https://njt.jog.gov.hu/jogszabaly/1997-31-00-00" }
+    ]
+  };
 
-function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+  var zipCatalog = [
+    { zip: "7530", cities: ["Kadarkút", "Hedrehely", "Hencse", "Kőkút", "Visnye"] },
+    { zip: "7400", cities: ["Kaposvár"] },
+    { zip: "7500", cities: ["Nagyatád", "Kutas", "Lábod", "Rinyabesenyő"] },
+    { zip: "7570", cities: ["Barcs", "Csokonyavisonta", "Darány", "Drávatamási"] },
+    { zip: "8700", cities: ["Marcali", "Kelevíz", "Mesztegnyő", "Tapsony"] },
+    { zip: "8600", cities: ["Siófok", "Balatonszabadi", "Ságvár"] },
+    { zip: "8630", cities: ["Balatonboglár", "Szőlősgyörök"] },
+    { zip: "8640", cities: ["Fonyód", "Ordacsehi"] },
+    { zip: "7251", cities: ["Kapospula"] },
+    { zip: "7200", cities: ["Dombóvár", "Attala", "Csibrák"] },
+    { zip: "7621", cities: ["Pécs (Belváros)"] },
+    { zip: "7632", cities: ["Pécs (Kertváros)"] },
+    { zip: "7900", cities: ["Szigetvár", "Botykapeterd", "Hobol", "Mozsgó"] },
+    { zip: "1051", cities: ["Budapest V. kerület"] },
+    { zip: "1111", cities: ["Budapest XI. kerület"] },
+    { zip: "1132", cities: ["Budapest XIII. kerület"] },
+    { zip: "4024", cities: ["Debrecen"] },
+    { zip: "6720", cities: ["Szeged"] },
+    { zip: "3525", cities: ["Miskolc"] },
+    { zip: "9021", cities: ["Győr"] }
+  ];
 
-window.appSetNow = function() {
-  var now = new Date();
-  var y = document.getElementById("selYear");
-  var m = document.getElementById("selMonth");
-  var d = document.getElementById("selDay");
-  var h = document.getElementById("selHour");
-  var min = document.getElementById("selMin");
-  if (y) y.value = String(now.getFullYear());
-  if (m) m.value = pad2(now.getMonth() + 1);
-  if (d) d.value = pad2(now.getDate());
-  if (h) h.value = pad2(now.getHours());
-  if (min) min.value = pad2(Math.floor(now.getMinutes() / 5) * 5);
-};
+  var commonStreets = [
+    "Petőfi Sándor utca", "Kossuth Lajos utca", "Rákóczi Ferenc utca", "Ady Endre utca",
+    "Arany János utca", "Széchenyi István utca", "Dózsa György utca", "Béke utca",
+    "Fő utca", "József Attila utca", "Táncsics Mihály utca", "Deák Ferenc utca",
+    "Zrínyi Miklós utca", "Bartók Béla utca", "Hunor utca", "Móricz Zsigmond utca",
+    "Vasút utca", "Árpád utca", "Ifjúság utca", "Szabadság tér", "Hősök tere",
+    "Külterület / Tanya", "Fő tér", "Vörösmarty Mihály utca", "Bercsényi utca"
+  ];
 
-window.appValidateAddr = function() {
-  var zip = document.getElementById("addrZip").value.trim();
-  var city = document.getElementById("addrCity").value.trim();
-  var street = document.getElementById("addrStreet").value.trim();
-  var num = document.getElementById("addrNum").value.trim();
-  var status = document.getElementById("addrStatus");
-
-  var zipOk = /^[1-9][0-9]{3}$/.test(zip);
-  if (!zipOk || !city || !street) {
-    status.className = "addr-status error";
-    status.textContent = "Hiányzó vagy hibás kötelező címadat! (4 jegyű irányítószám, település és utca kötelező.)";
-    return false;
+  function openDatePicker() {
+    var el = document.getElementById("caseDateTime");
+    if (!el) return;
+    if (typeof el.showPicker === "function") {
+      try {
+        el.showPicker();
+        return;
+      } catch (e) {}
+    }
+    el.focus();
+    el.click();
   }
-  status.className = "addr-status ok";
-  status.textContent = "Rögzített cím: " + zip + " " + city + ", " + street + (num ? " " + num + "." : "");
-  return true;
-};
 
-var addrTimer = null;
-window.appSearchAddr = function(val) {
-  var q = (val || "").trim();
-  var acList = document.getElementById("acList");
-  var hint = document.getElementById("searchHint");
-  clearTimeout(addrTimer);
-  if (q.length < 3) {
-    acList.style.display = "none";
-    hint.textContent = "Legalább 3 karakter beírása után jelennek meg a térképes címjavaslatok, vagy kézzel is kitölthető:";
-    return;
+  function populateDropdowns() {
+    var selZip = document.getElementById("selZip");
+    for (var i = 0; i < zipCatalog.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = zipCatalog[i].zip;
+      opt.textContent = zipCatalog[i].zip + " (" + zipCatalog[i].cities[0] + ")";
+      selZip.appendChild(opt);
+    }
+
+    var selStreet = document.getElementById("selStreet");
+    for (var j = 0; j < commonStreets.length; j++) {
+      var optS = document.createElement("option");
+      optS.value = commonStreets[j];
+      optS.textContent = commonStreets[j];
+      selStreet.appendChild(optS);
+    }
+
+    var selNum = document.getElementById("selHouseNum");
+    for (var n = 1; n <= 150; n++) {
+      var optN = document.createElement("option");
+      optN.value = n + ".";
+      optN.textContent = n + ".";
+      selNum.appendChild(optN);
+    }
+    var letters = ["1/A", "1/B", "2/A", "2/B", "3/A", "4/A", "5/A", "10/A", "12/A"];
+    for (var k = 0; k < letters.length; k++) {
+      var optL = document.createElement("option");
+      optL.value = letters[k];
+      optL.textContent = letters[k];
+      selNum.appendChild(optL);
+    }
   }
-  hint.textContent = "Térképes címek keresése...";
-  addrTimer = setTimeout(function() {
-    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=6&bbox=16.1,45.7,22.9,48.6";
+
+  function onZipChange() {
+    var zipVal = document.getElementById("selZip").value;
+    var selCity = document.getElementById("selCity");
+    selCity.innerHTML = "";
+
+    if (!zipVal) {
+      var defOpt = document.createElement("option");
+      defOpt.value = "";
+      defOpt.textContent = "-- Előbb válasszon ir. számot --";
+      selCity.appendChild(defOpt);
+      validateAddress();
+      return;
+    }
+
+    var foundCities = [];
+    for (var i = 0; i < zipCatalog.length; i++) {
+      if (zipCatalog[i].zip === zipVal) {
+        foundCities = zipCatalog[i].cities;
+        break;
+      }
+    }
+
+    for (var j = 0; j < foundCities.length; j++) {
+      var opt = document.createElement("option");
+      opt.value = foundCities[j];
+      opt.textContent = foundCities[j];
+      selCity.appendChild(opt);
+    }
+
+    loadStreetsForCity(foundCities[0]);
+    validateAddress();
+  }
+
+  function onCityChange() {
+    var cityVal = document.getElementById("selCity").value;
+    if (cityVal) {
+      loadStreetsForCity(cityVal);
+    }
+    validateAddress();
+  }
+
+  function loadStreetsForCity(cityName) {
+    var selStreet = document.getElementById("selStreet");
+    var currentVal = selStreet.value;
+    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(cityName + " utca") + "&limit=25&bbox=16.1,45.7,22.9,48.6";
     fetch(url)
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var feats = (data && data.features) ? data.features : [];
-        acList.innerHTML = "";
-        if (!feats.length) {
-          acList.style.display = "none";
-          hint.textContent = "Nincs találat a térképadatbázisban, írd be kézzel az alábbi mezőkbe:";
-          return;
-        }
-        hint.textContent = "Koppints a megfelelő címre:";
+        var streetSet = {};
         for (var i = 0; i < feats.length; i++) {
-          (function(feat) {
-            var p = feat.properties || {};
-            var zip = p.postcode || "";
-            var city = p.city || p.town || p.village || p.locality || "";
-            var street = p.street || p.name || "";
-            var num = p.housenumber || "";
-
-            var div = document.createElement("div");
-            div.className = "ac-item";
-            var mainLine = (zip ? zip + " " : "") + city + (street ? ", " + street : "") + (num ? " " + num : "");
-            var subLine = [p.county, p.state, p.country].filter(Boolean).join(", ");
-            div.innerHTML = "<strong>" + (mainLine || street) + "</strong><span>" + subLine + "</span>";
-            div.onclick = function() {
-              if (zip) document.getElementById("addrZip").value = zip.substring(0, 4);
-              if (city) document.getElementById("addrCity").value = city;
-              if (street) document.getElementById("addrStreet").value = street;
-              document.getElementById("addrNum").value = num;
-              document.getElementById("addrSearch").value = mainLine;
-              acList.style.display = "none";
-              hint.textContent = "Cím beillesztve a mezőkbe.";
-              window.appValidateAddr();
-            };
-            acList.appendChild(div);
-          })(feats[i]);
+          var p = feats[i].properties || {};
+          if (p.street) streetSet[p.street] = true;
         }
-        acList.style.display = "block";
+        var apiStreets = Object.keys(streetSet).sort();
+        if (apiStreets.length > 0) {
+          selStreet.innerHTML = '<option value="">-- Válasszon közterületet --</option>';
+          for (var j = 0; j < apiStreets.length; j++) {
+            var opt = document.createElement("option");
+            opt.value = apiStreets[j];
+            opt.textContent = apiStreets[j];
+            selStreet.appendChild(opt);
+          }
+          for (var m = 0; m < commonStreets.length; m++) {
+            if (!streetSet[commonStreets[m]]) {
+              var optC = document.createElement("option");
+              optC.value = commonStreets[m];
+              optC.textContent = commonStreets[m];
+              selStreet.appendChild(optC);
+            }
+          }
+          if (currentVal) selStreet.value = currentVal;
+        }
+      })
+      .catch(function() {});
+  }
+
+  function setDefaultDateTime() {
+    var now = new Date();
+    var yyyy = now.getFullYear();
+    var mm = String(now.getMonth() + 1).padStart(2, "0");
+    var dd = String(now.getDate()).padStart(2, "0");
+    var hh = String(now.getHours()).padStart(2, "0");
+    var min = String(now.getMinutes()).padStart(2, "0");
+    var el = document.getElementById("caseDateTime");
+    if (el) el.value = yyyy + "-" + mm + "-" + dd + "T" + hh + ":" + min;
+  }
+
+  function getFormattedDateTime() {
+    var val = document.getElementById("caseDateTime").value;
+    if (!val) return "Nincs kiválasztva";
+    return val.replace("T", " ");
+  }
+
+  function validateAddress() {
+    var zip = document.getElementById("selZip").value;
+    var city = document.getElementById("selCity").value;
+    var street = document.getElementById("selStreet").value;
+    var num = document.getElementById("selHouseNum").value;
+    var status = document.getElementById("addrStatus");
+
+    if (!zip || !city || !street) {
+      status.className = "addr-status error";
+      status.textContent = "Kötelező (*): Válasszon irányítószámot, települést és közterületet!";
+      return false;
+    }
+    status.className = "addr-status ok";
+    status.textContent = "Rögzített cím: " + zip + " " + city + ", " + street + (num ? " " + num : "");
+    return true;
+  }
+
+  function getFormattedAddress() {
+    var zip = document.getElementById("selZip").value;
+    var city = document.getElementById("selCity").value;
+    var street = document.getElementById("selStreet").value;
+    var num = document.getElementById("selHouseNum").value;
+    if (!zip || !city || !street) return "Nincs kiválasztva";
+    return zip + " " + city + ", " + street + (num ? " " + num : "");
+  }
+
+  function renderRefs() {
+    var container = document.getElementById("refsContainer");
+    if (!container) return;
+    container.innerHTML = '<strong style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">Hatályos jogszabályi hivatkozások (NJT):</strong>';
+    var refs = currentRules.references || [];
+    for (var i = 0; i < refs.length; i++) {
+      var a = document.createElement("a");
+      a.href = refs[i].url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = refs[i].title + " ↗";
+      container.appendChild(a);
+    }
+  }
+
+  function recalc() {
+    var r = currentRules.rules;
+    var score = 0;
+    var redFlag = false;
+
+    var cbs = document.querySelectorAll(".risk-cb");
+    for (var i = 0; i < cbs.length; i++) {
+      var cb = cbs[i];
+      var box = cb.parentElement.querySelector(".print-box");
+      if (cb.checked) {
+        var pts = parseInt(cb.getAttribute("data-pts"), 10) || 0;
+        score += pts;
+        if (cb.getAttribute("data-red") === "1") redFlag = true;
+        if (box) box.textContent = "X";
+      } else {
+        if (box) box.textContent = "";
+      }
+    }
+
+    var otherIds = ["relNarrow", "relBroad", "isRegular", "hasPhysical", "hasPsychEcon", "hasMinors", "mutualClaims", "delayedScene", "primaryAggressor", "intoxicated"];
+    for (var j = 0; j < otherIds.length; j++) {
+      var el = document.getElementById(otherIds[j]);
+      if (el) {
+        var box2 = el.parentElement.querySelector(".print-box");
+        if (box2) box2.textContent = el.checked ? "X" : "";
+      }
+    }
+
+    document.getElementById("scoreBadge").textContent = score + " pont" + (redFlag ? " + VÖRÖS ZÁSZLÓ" : "");
+
+    var level = "ALACSONY";
+    var bannerClass = "risk-banner";
+    var summary = "Azonnali életveszélyre utaló jel nem merült fel, de a kötelező helyszíni tájékoztatás és dokumentálás szükséges.";
+
+    if (redFlag || score >= 10) {
+      level = "MAGAS / KRITIKUS";
+      bannerClass = "risk-banner high";
+      summary = redFlag
+        ? "Közvetlen életveszély-indikátor (+3 pontos Vörös zászló) észlelve! Azonnali védelmi és kényszerintézkedések szükségesek."
+        : "Magas összpontszám (" + score + " pont): fokozott bántalmazási és eszkalációs kockázat. Azonnali IMT és sértettvédelem indokolt.";
+    } else if (score >= 5) {
+      level = "KÖZEPES";
+      bannerClass = "risk-banner medium";
+      summary = "Közepes kockázati szint (" + score + " pont): az erőszak ismétlődésének reális veszélye fennáll. Ideiglenes megelőző távoltartás (IMT) mérlegelése/kezdeményezése indokolt.";
+    }
+
+    document.getElementById("riskBanner").className = bannerClass;
+    document.getElementById("riskLevelText").textContent = level + " KOCKÁZAT (" + score + " pont" + (redFlag ? " + Vörös zászló" : "") + ")";
+    document.getElementById("riskSummaryText").textContent = summary;
+
+    var relNarrow = document.getElementById("relNarrow").checked;
+    var relBroad = document.getElementById("relBroad").checked;
+    var isRegular = document.getElementById("isRegular").checked;
+    var hasPhysical = document.getElementById("hasPhysical").checked;
+    var hasPsychEcon = document.getElementById("hasPsychEcon").checked;
+    var hasMinors = document.getElementById("hasMinors").checked;
+    var mutualClaims = document.getElementById("mutualClaims").checked;
+    var delayedScene = document.getElementById("delayedScene").checked;
+    var primaryAggressor = document.getElementById("primaryAggressor").checked;
+    var intoxicated = document.getElementById("intoxicated").checked;
+
+    var html = "";
+    html += '<div class="plan-section"><h3>1. Előzetes jogi minősítés</h3><ul class="plan-list">';
+    if (relNarrow || relBroad) {
+      html += '<li><span class="tag tag-law">Hketv.</span><strong>Hozzátartozók közötti erőszak személyi hatálya fennáll:</strong> Az Ideiglenes Megelőző Távoltartás (IMT – ' + r.imt_hours + ' óra) feltételei vizsgálandók/alkalmazhatók.</li>';
+    } else {
+      html += '<li><strong>Személyi hatály tisztázása:</strong> Jelölje be a felek közötti kapcsolati viszonyt (Hketv. / Btk. 212/A. §) a távoltartás alkalmazhatóságához.</li>';
+    }
+
+    if (relNarrow && isRegular && hasPhysical) {
+      html += '<li><span class="tag tag-urgent">Btk. 212/A. § (2)</span><strong>Kapcsolati erőszak minősített esetének gyanúja (HIVATALBÓL ÜLDÖZENDŐ):</strong> A szűkebb kapcsolati kör, a rendszeresség (min. 2 alkalom) és a tettleges bántalmazás / súlyos fenyegetés miatt büntetőeljárás indítása hivatalból kötelező (a sértett feljelentése nélkül is).</li>';
+    } else if (relNarrow && isRegular && hasPsychEcon) {
+      html += '<li><span class="tag tag-law">Btk. 212/A. § (1)</span><strong>Kapcsolati erőszak alapesetének gyanúja (MAGÁNINDÍTVÁNYRA):</strong> Tettlegesség nélküli, rendszeres emberi méltóságot sértő vagy gazdasági erőszak esetén a sértettet nyilatkoztatni kell a ' + r.private_motion_days + ' napos magánindítványról.</li>';
+    } else if (relNarrow && !isRegular && (hasPhysical || hasPsychEcon)) {
+      html += '<li><span class="tag tag-law">Egyedi cselekmény</span><strong>Rendszeresség még nem igazolt:</strong> Vizsgálandó a könnyű testi sértés (Btk. 164. § – magánindítvány ' + r.private_motion_days + ' nap), zaklatás (Btk. 222. § – magánindítvány ' + r.private_motion_days + ' nap), súlyos testi sértés vagy garázdaság (hivatalból). Kérdezzen rá a korábbi, be nem jelentett esetekre!</li>';
+    }
+    html += '</ul></div>';
+
+    html += '<div class="plan-section"><h3>2. Azonnali helyszíni intézkedések (2/2018. ORFK utasítás)</h3><ul class="plan-list">';
+    html += '<li><strong>Szigorú elkülönítés:</strong> A sértett és a bántalmazó meghallgatása egymástól távol, hallótávolságon kívül történjen.</li>';
+
+    if (redFlag || score >= 5 || primaryAggressor || hasPhysical) {
+      html += '<li><span class="tag tag-urgent">IMT – ' + r.imt_hours + ' óra</span><strong>Ideiglenes Megelőző Távoltartás (IMT) hivatalból történő kezdeményezése:</strong> A Hketv. alapján az IMT elrendeléséhez „megalapozott következtetés” is elegendő (a sértett kérése nélkül is kezdeményezendő). Azonnali jelentés az ügyeletnek / kiadmányozásra jogosult vezetőnek, határozat közlése és lakáskulcs elvétele.</li>';
+    } else {
+      html += '<li><strong>IMT mérlegelése:</strong> Amennyiben a tényekből hozzátartozók közötti erőszakra megalapozottan lehet következtetni, az IMT-t hivatalból kezdeményezni kell.</li>';
+    }
+
+    if (redFlag || hasPhysical) {
+      html += '<li><strong>Előállítás és kényszerintézkedés:</strong> Bűncselekmény megalapozott gyanúja vagy a bántalmazás folytatásának megakadályozása érdekében a bántalmazó előállítása, ruházatának/környezetének átvizsgálása veszélyes eszközök után.</li>';
+    }
+
+    if (intoxicated) {
+      html += '<li><strong>Ittas/bódult állapot rögzítése:</strong> Alkoholszondás ellenőrzés alkalmazása. Járművezetés esetén az ittas járművezetés (Btk. 236. § / Szabs. tv. 220. §) miatti intézkedés (vezetői engedély elvétele, mintavétel) párhuzamos lefolytatása.</li>';
+    }
+    html += '</ul></div>';
+
+    html += '<div class="plan-section"><h3>3. Bizonyítás és nyomrögzítés</h3><ul class="plan-list">';
+    if (mutualClaims) {
+      html += '<li><strong>Ellentmondások tisztázása („szó áll szemben szóval”):</strong> Külön-külön rögzítse, ki kezdeményezte a találkozást/konfliktust, milyen tárgyi nyomok (tárgyak becsapódási iránya, sérülések jellege) támasztják alá az egyes verziókat, és szerezze be a 112-es segélyhívás hangfelvételét (háttérzajok, érzelmi állapot).</li>';
+    }
+    if (delayedScene) {
+      html += '<li><span class="tag tag-urgent">Halasztott szemle</span><strong>Elkövetési helyszín biztosítása:</strong> Utasítsa a jogosultat, hogy a lakásba való visszatéréskor a helyszínt hagyja érintetlenül, és intézkedjen a helyszín soron kívüli fotódokumentációjára / szemléjére.</li>';
+    } else {
+      html += '<li><strong>Helyszíni szemle és fotódokumentáció:</strong> Külsérelmi nyomok, ruházat, rongálások, dulakodási nyomok fényképezése; sértett orvosi ellátásra / látlelet felvételére irányítása.</li>';
+    }
+    html += '<li><strong>Elektronikus és tanúbizonyítékok:</strong> Fenyegető üzenetek, híváslisták lementése, szomszédok, rokonok, térfigyelő kamerák adatainak rögzítése.</li>';
+    html += '</ul></div>';
+
+    html += '<div class="plan-section"><h3>4. Gyermekvédelem és sértetti tájékoztatás</h3><ul class="plan-list">';
+    if (hasMinors) {
+      html += '<li><span class="tag tag-urgent">Gyvt. 17. §</span><strong>Gyermekvédelmi jelzési kötelezettség (' + r.child_welfare_alert_hours + ' órán belül):</strong> Kötelező írásbeli jelzés a gyermekjóléti szolgálat felé (akkor is, ha a gyermek csak hallotta/látta az erőszakot, vagy jelenleg biztonságos helyen/rokonnál tartózkodik). Közvetlen veszély esetén ideiglenes hatályú elhelyezés!</li>';
+    }
+    if (r.automatic_special_treatment) {
+      html += '<li><strong>Különleges bánásmód (Be.):</strong> Kapcsolati erőszak sértettje külön döntés nélkül, automatikusan különleges bánásmódot igénylő személynek minősül – kíméletes, védett eljárási körülmények biztosítása kötelező.</li>';
+    }
+    html += '<li><strong>Kötelező tájékoztatás a távoltartásról:</strong> Bírósági megelőző távoltartás kérelmezésének lehetősége (legfeljebb <strong>' + r.court_restraining_max_days + ' napra</strong>)' + (r.electronic_monitoring_available ? ', valamint az <strong>elektronikus nyomkövető (technikai eszköz)</strong> alkalmazásának lehetősége.' : '.') + '</li>';
+    html += '<li><strong>Áldozatsegítés és biztonságos elhelyezés:</strong> Írásos tájékoztató átadása az Áldozatsegítő Központok és az OKIT (kríziskezelő) elérhetőségéről; szükség esetén biztonságos helyre (krízismenhelyre) történő szállítás/kísérés felajánlása.</li>';
+    html += '</ul></div>';
+
+    document.getElementById("actionPlanContent").innerHTML = html;
+  }
+
+  function syncRules() {
+    var statusEl = document.getElementById("syncStatus");
+    statusEl.textContent = "Szinkronizálás folyamatban...";
+    fetch("jogszabalyok.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      })
+      .then(function(data) {
+        currentRules = data;
+        try { localStorage.setItem("kockazat_rules_v10", JSON.stringify(data)); } catch (e) {}
+        statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
+        renderRefs();
+        recalc();
       })
       .catch(function() {
-        acList.style.display = "none";
-        hint.textContent = "Offline mód vagy hálózati hiba – írd be a címet kézzel az alábbi mezőkbe:";
+        statusEl.textContent = "Offline mód – helyi jogszabályok aktívak (v" + currentRules.version + ")";
       });
-  }, 300);
-};
-
-window.appRenderRefs = function() {
-  var container = document.getElementById("refsContainer");
-  if (!container) return;
-  container.innerHTML = '<strong style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">Hatályos jogszabályi hivatkozások (NJT):</strong>';
-  var refs = currentRules.references || [];
-  for (var i = 0; i < refs.length; i++) {
-    var a = document.createElement("a");
-    a.href = refs[i].url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = refs[i].title + " ↗";
-    container.appendChild(a);
   }
-};
 
-window.appCalc = function() {
-  var r = currentRules.rules;
-  var score = 0;
-  var redFlag = false;
+  function doReset() {
+    var cbs = document.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
+    document.getElementById("caseId").value = "";
+    document.getElementById("officerName").value = "";
+    document.getElementById("notes").value = "";
+    document.getElementById("selZip").value = "";
+    onZipChange();
+    document.getElementById("selStreet").value = "";
+    document.getElementById("selHouseNum").value = "";
+    setDefaultDateTime();
+    validateAddress();
+    recalc();
+    window.scrollTo(0, 0);
+  }
 
-  var cbs = document.querySelectorAll(".risk-cb");
-  for (var i = 0; i < cbs.length; i++) {
-    var cb = cbs[i];
-    var box = cb.parentElement ? cb.parentElement.querySelector(".print-box") : null;
-    if (cb.checked) {
-      var pts = parseInt(cb.getAttribute("data-pts"), 10) || 0;
-      score += pts;
-      if (cb.getAttribute("data-red") === "1") redFlag = true;
-      if (box) box.textContent = "X";
+  function doPrint() {
+    if (!validateAddress()) {
+      alert("Nyomtatás előtt kérlek válaszd ki a kötelező címadatokat (Irányítószám, Település, Közterület)!");
+      return;
+    }
+    recalc();
+    window.print();
+  }
+
+  function doCopy() {
+    if (!validateAddress()) {
+      alert("Másolás előtt kérlek válaszd ki a kötelező címadatokat (Irányítószám, Település, Közterület)!");
+      return;
+    }
+    recalc();
+    var caseId = document.getElementById("caseId").value || "Nincs megadva";
+    var caseDate = getFormattedDateTime();
+    var caseLoc = getFormattedAddress();
+    var officer = document.getElementById("officerName").value || "Nincs megadva";
+    var riskLevel = document.getElementById("riskLevelText").textContent;
+    var notes = document.getElementById("notes").value;
+
+    var checked = [];
+    var cbs = document.querySelectorAll(".risk-cb:checked");
+    for (var i = 0; i < cbs.length; i++) {
+      checked.push("- " + cbs[i].getAttribute("data-label") + " (+" + cbs[i].getAttribute("data-pts") + " p)");
+    }
+
+    var planLines = [];
+    var lis = document.querySelectorAll("#actionPlanContent li");
+    for (var j = 0; j < lis.length; j++) {
+      planLines.push("- " + lis[j].textContent.trim());
+    }
+
+    var text = [
+      "HELYSZÍNI KOCKÁZATÉRTÉKELÉS ÉS INTÉZKEDÉSI TERV (Hketv. / Btk. 212/A. §)",
+      "Ügyszám: " + caseId + " | Időpont: " + caseDate,
+      "Helyszín: " + caseLoc + " | Intézkedő: " + officer,
+      "--------------------------------------------------",
+      "EREDMÉNY: " + riskLevel,
+      "",
+      "BEJELÖLT KOCKÁZATI TÉNYEZŐK:",
+      checked.length ? checked.join("\n") : "- Nincs bejelölt kockázati tétel",
+      "",
+      "HELYSZÍNI MEGJEGYZÉSEK / NYOMOK:",
+      notes ? notes : "- Nincs külön megjegyzés",
+      "",
+      "INTÉZKEDÉSI ÉS BIZONYÍTÁSI TERV:",
+      planLines.join("\n")
+    ].join("\n");
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        alert("A teljes jelentés-kivonat a vágólapra másolva!");
+      }).catch(function() {
+        alert("Nem sikerült a másolás, használd a Nyomtatás / Mentés PDF-be gombot.");
+      });
     } else {
-      if (box) box.textContent = "";
+      alert("A böngésző nem támogatja az automatikus másolást, használd a Nyomtatás / Mentés PDF-be gombot.");
     }
   }
 
-  var otherIds = ["relNarrow", "relBroad", "isRegular", "hasPhysical", "hasPsychEcon", "hasMinors", "mutualClaims", "delayedScene", "primaryAggressor", "intoxicated"];
-  for (var j = 0; j < otherIds.length; j++) {
-    var el = document.getElementById(otherIds[j]);
-    if (el) {
-      var box2 = el.parentElement ? el.parentElement.querySelector(".print-box") : null;
-      if (box2) box2.textContent = el.checked ? "X" : "";
-    }
-  }
+  try {
+    var saved = localStorage.getItem("kockazat_rules_v10");
+    if (saved) currentRules = JSON.parse(saved);
+  } catch (e) {}
 
-  document.getElementById("scoreBadge").textContent = score + " pont" + (redFlag ? " + VÖRÖS ZÁSZLÓ" : "");
-
-  var level = "ALACSONY";
-  var bannerClass = "risk-banner";
-  var summary = "Azonnali életveszélyre utaló jel nem merült fel, de a kötelező helyszíni tájékoztatás és dokumentálás szükséges.";
-
-  if (redFlag || score >= 10) {
-    level = "MAGAS / KRITIKUS";
-    bannerClass = "risk-banner high";
-    summary = redFlag
-      ? "Közvetlen életveszély-indikátor (+3 pontos Vörös zászló) észlelve! Azonnali védelmi és kényszerintézkedések szükségesek."
-      : "Magas összpontszám (" + score + " pont): fokozott bántalmazási és eszkalációs kockázat. Azonnali IMT és sértettvédelem indokolt.";
-  } else if (score >= 5) {
-    level = "KÖZEPES";
-    bannerClass = "risk-banner medium";
-    summary = "Közepes kockázati szint (" + score + " pont): az erőszak ismétlődésének reális veszélye fennáll. Ideiglenes megelőző távoltartás (IMT) mérlegelése/kezdeményezése indokolt.";
-  }
-
-  document.getElementById("riskBanner").className = bannerClass;
-  document.getElementById("riskLevelText").textContent = level + " KOCKÁZAT (" + score + " pont" + (redFlag ? " + Vörös zászló" : "") + ")";
-  document.getElementById("riskSummaryText").textContent = summary;
-
-  var relNarrow = document.getElementById("relNarrow").checked;
-  var relBroad = document.getElementById("relBroad").checked;
-  var isRegular = document.getElementById("isRegular").checked;
-  var hasPhysical = document.getElementById("hasPhysical").checked;
-  var hasPsychEcon = document.getElementById("hasPsychEcon").checked;
-  var hasMinors = document.getElementById("hasMinors").checked;
-  var mutualClaims = document.getElementById("mutualClaims").checked;
-  var delayedScene = document.getElementById("delayedScene").checked;
-  var primaryAggressor = document.getElementById("primaryAggressor").checked;
-  var intoxicated = document.getElementById("intoxicated").checked;
-
-  var html = "";
-  html += '<div class="plan-section"><h3>1. Előzetes jogi minősítés</h3><ul class="plan-list">';
-  if (relNarrow || relBroad) {
-    html += '<li><span class="tag tag-law">Hketv.</span><strong>Hozzátartozók közötti erőszak személyi hatálya fennáll:</strong> Az Ideiglenes Megelőző Távoltartás (IMT – ' + r.imt_hours + ' óra) feltételei vizsgálandók/alkalmazhatók.</li>';
-  } else {
-    html += '<li><strong>Személyi hatály tisztázása:</strong> Jelölje be a felek közötti kapcsolati viszonyt (Hketv. / Btk. 212/A. §) a távoltartás alkalmazhatóságához.</li>';
-  }
-
-  if (relNarrow && isRegular && hasPhysical) {
-    html += '<li><span class="tag tag-urgent">Btk. 212/A. § (2)</span><strong>Kapcsolati erőszak minősített esetének gyanúja (HIVATALBÓL ÜLDÖZENDŐ):</strong> A szűkebb kapcsolati kör, a rendszeresség (min. 2 alkalom) és a tettleges bántalmazás / súlyos fenyegetés miatt büntetőeljárás indítása hivatalból kötelező (a sértett feljelentése nélkül is).</li>';
-  } else if (relNarrow && isRegular && hasPsychEcon) {
-    html += '<li><span class="tag tag-law">Btk. 212/A. § (1)</span><strong>Kapcsolati erőszak alapesetének gyanúja (MAGÁNINDÍTVÁNYRA):</strong> Tettlegesség nélküli, rendszeres emberi méltóságot sértő vagy gazdasági erőszak esetén a sértettet nyilatkoztatni kell a ' + r.private_motion_days + ' napos magánindítványról.</li>';
-  } else if (relNarrow && !isRegular && (hasPhysical || hasPsychEcon)) {
-    html += '<li><span class="tag tag-law">Egyedi cselekmény</span><strong>Rendszeresség még nem igazolt:</strong> Vizsgálandó a könnyű testi sértés (Btk. 164. § – magánindítvány ' + r.private_motion_days + ' nap), zaklatás (Btk. 222. § – magánindítvány ' + r.private_motion_days + ' nap), súlyos testi sértés vagy garázdaság (hivatalból). Kérdezzen rá a korábbi, be nem jelentett esetekre!</li>';
-  }
-  html += '</ul></div>';
-
-  html += '<div class="plan-section"><h3>2. Azonnali helyszíni intézkedések (2/2018. ORFK utasítás)</h3><ul class="plan-list">';
-  html += '<li><strong>Szigorú elkülönítés:</strong> A sértett és a bántalmazó meghallgatása egymástól távol, hallótávolságon kívül történjen.</li>';
-
-  if (redFlag || score >= 5 || primaryAggressor || hasPhysical) {
-    html += '<li><span class="tag tag-urgent">IMT – ' + r.imt_hours + ' óra</span><strong>Ideiglenes Megelőző Távoltartás (IMT) hivatalból történő kezdeményezése:</strong> A Hketv. alapján az IMT elrendeléséhez „megalapozott következtetés” is elegendő (a sértett kérése nélkül is kezdeményezendő). Azonnali jelentés az ügyeletnek / kiadmányozásra jogosult vezetőnek, határozat közlése és lakáskulcs elvétele.</li>';
-  } else {
-    html += '<li><strong>IMT mérlegelése:</strong> Amennyiben a tényekből hozzátartozók közötti erőszakra megalapozottan lehet következtetni, az IMT-t hivatalból kezdeményezni kell.</li>';
-  }
-
-  if (redFlag || hasPhysical) {
-    html += '<li><strong>Előállítás és kényszerintézkedés:</strong> Bűncselekmény megalapozott gyanúja vagy a bántalmazás folytatásának megakadályozása érdekében a bántalmazó előállítása, ruházatának/környezetének átvizsgálása veszélyes eszközök után.</li>';
-  }
-
-  if (intoxicated) {
-    html += '<li><strong>Ittas/bódult állapot rögzítése:</strong> Alkoholszondás ellenőrzés alkalmazása. Járművezetés esetén az ittas járművezetés (Btk. 236. § / Szabs. tv. 220. §) miatti intézkedés (vezetői engedély elvétele, mintavétel) párhuzamos lefolytatása.</li>';
-  }
-  html += '</ul></div>';
-
-  html += '<div class="plan-section"><h3>3. Bizonyítás és nyomrögzítés</h3><ul class="plan-list">';
-  if (mutualClaims) {
-    html += '<li><strong>Ellentmondások tisztázása („szó áll szemben szóval”):</strong> Külön-külön rögzítse, ki kezdeményezte a találkozást/konfliktust, milyen tárgyi nyomok (tárgyak becsapódási iránya, sérülések jellege) támasztják alá az egyes verziókat, és szerezze be a 112-es segélyhívás hangfelvételét (háttérzajok, érzelmi állapot).</li>';
-  }
-  if (delayedScene) {
-    html += '<li><span class="tag tag-urgent">Halasztott szemle</span><strong>Elkövetési helyszín biztosítása:</strong> Utasítsa a jogosultat, hogy a lakásba való visszatéréskor a helyszínt hagyja érintetlenül, és intézkedjen a helyszín soron kívüli fotódokumentációjára / szemléjére.</li>';
-  } else {
-    html += '<li><strong>Helyszíni szemle és fotódokumentáció:</strong> Külsérelmi nyomok, ruházat, rongálások, dulakodási nyomok fényképezése; sértett orvosi ellátásra / látlelet felvételére irányítása.</li>';
-  }
-  html += '<li><strong>Elektronikus és tanúbizonyítékok:</strong> Fenyegető üzenetek, híváslisták lementése, szomszédok, rokonok, térfigyelő kamerák adatainak rögzítése.</li>';
-  html += '</ul></div>';
-
-  html += '<div class="plan-section"><h3>4. Gyermekvédelem és sértetti tájékoztatás</h3><ul class="plan-list">';
-  if (hasMinors) {
-    html += '<li><span class="tag tag-urgent">Gyvt. 17. §</span><strong>Gyermekvédelmi jelzési kötelezettség (' + r.child_welfare_alert_hours + ' órán belül):</strong> Kötelező írásbeli jelzés a gyermekjóléti szolgálat felé (akkor is, ha a gyermek csak hallotta/látta az erőszakot, vagy jelenleg biztonságos helyen/rokonnál tartózkodik). Közvetlen veszély esetén ideiglenes hatályú elhelyezés!</li>';
-  }
-  if (r.automatic_special_treatment) {
-    html += '<li><strong>Különleges bánásmód (Be.):</strong> Kapcsolati erőszak sértettje külön döntés nélkül, automatikusan különleges bánásmódot igénylő személynek minősül – kíméletes, védett eljárási körülmények biztosítása kötelező.</li>';
-  }
-  html += '<li><strong>Kötelező tájékoztatás a távoltartásról:</strong> Bírósági megelőző távoltartás kérelmezésének lehetősége (legfeljebb <strong>' + r.court_restraining_max_days + ' napra</strong>)' + (r.electronic_monitoring_available ? ', valamint az <strong>elektronikus nyomkövető (technikai eszköz)</strong> alkalmazásának lehetősége.' : '.') + '</li>';
-  html += '<li><strong>Áldozatsegítés és biztonságos elhelyezés:</strong> Írásos tájékoztató átadása az Áldozatsegítő Központok és az OKIT (kríziskezelő) elérhetőségéről; szükség esetén biztonságos helyre (krízismenhelyre) történő szállítás/kísérés felajánlása.</li>';
-  html += '</ul></div>';
-
-  document.getElementById("actionPlanContent").innerHTML = html;
-};
-
-window.appSync = function() {
-  var statusEl = document.getElementById("syncStatus");
-  statusEl.textContent = "Szinkronizálás folyamatban...";
-  fetch("jogszabalyok.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function(resp) {
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      return resp.json();
-    })
-    .then(function(data) {
-      currentRules = data;
-      try { localStorage.setItem("kockazat_rules_v8", JSON.stringify(data)); } catch (e) {}
-      statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
-      window.appRenderRefs();
-      window.appCalc();
-    })
-    .catch(function() {
-      statusEl.textContent = "Offline mód – helyi jogszabályok aktívak (v" + currentRules.version + ")";
-    });
-};
-
-window.appReset = function() {
-  var cbs = document.querySelectorAll('input[type="checkbox"]');
-  for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
-  var inputs = document.querySelectorAll('input[type="text"], textarea');
-  for (var j = 0; j < inputs.length; j++) inputs[j].value = "";
-  window.appSetNow();
-  window.appValidateAddr();
-  window.appCalc();
-  window.scrollTo(0, 0);
-};
-
-window.appPrint = function() {
-  if (!window.appValidateAddr()) {
-    alert("Nyomtatás előtt kérlek add meg a kötelező címadatokat (Irányítószám, Település, Utca)!");
-    return;
-  }
-  window.appCalc();
-  window.print();
-};
-
-window.appCopy = function() {
-  if (!window.appValidateAddr()) {
-    alert("Kérlek töltsd ki a kötelező címadatokat (Irányítószám, Település, Utca)!");
-    return;
-  }
-  window.appCalc();
-  var caseId = document.getElementById("caseId").value || "Nincs megadva";
-  var caseDate = document.getElementById("selYear").value + "." + document.getElementById("selMonth").value + "." + document.getElementById("selDay").value + ". " + document.getElementById("selHour").value + ":" + document.getElementById("selMin").value;
-  var zip = document.getElementById("addrZip").value.trim();
-  var city = document.getElementById("addrCity").value.trim();
-  var street = document.getElementById("addrStreet").value.trim();
-  var num = document.getElementById("addrNum").value.trim();
-  var caseLoc = zip + " " + city + ", " + street + (num ? " " + num + "." : "");
-  var officer = document.getElementById("officerName").value || "Nincs megadva";
-  var riskLevel = document.getElementById("riskLevelText").textContent;
-  var notes = document.getElementById("notes").value;
-
-  var checked = [];
-  var cbs = document.querySelectorAll(".risk-cb:checked");
-  for (var i = 0; i < cbs.length; i++) {
-    checked.push("- " + cbs[i].getAttribute("data-label") + " (+" + cbs[i].getAttribute("data-pts") + " p)");
-  }
-
-  var planLines = [];
-  var lis = document.querySelectorAll("#actionPlanContent li");
-  for (var j = 0; j < lis.length; j++) {
-    planLines.push("- " + lis[j].textContent.trim());
-  }
-
-  var text = [
-    "HELYSZÍNI KOCKÁZATÉRTÉKELÉS ÉS INTÉZKEDÉSI TERV (Hketv. / Btk. 212/A. §)",
-    "Ügyszám: " + caseId + " | Időpont: " + caseDate,
-    "Helyszín: " + caseLoc + " | Intézkedő: " + officer,
-    "--------------------------------------------------",
-    "EREDMÉNY: " + riskLevel,
-    "",
-    "BEJELÖLT KOCKÁZATI TÉNYEZŐK:",
-    checked.length ? checked.join("
-") : "- Nincs bejelölt kockázati tétel",
-    "",
-    "HELYSZÍNI MEGJEGYZÉSEK / NYOMOK:",
-    notes ? notes : "- Nincs külön megjegyzés",
-    "",
-    "INTÉZKEDÉSI ÉS BIZONYÍTÁSI TERV:",
-    planLines.join("
-")
-  ].join("
-");
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(function() {
-      alert("A teljes jelentés-kivonat a vágólapra másolva!");
-    }).catch(function() {
-      alert("Nem sikerült a másolás, használd a Nyomtatás / Mentés PDF-be gombot.");
-    });
-  } else {
-    alert("A böngésző nem támogatja az automatikus másolást, használd a Nyomtatás / Mentés PDF-be gombot.");
-  }
-};
-
-window.appSetNow();
-window.appValidateAddr();
-window.appRenderRefs();
-window.appCalc();
+  populateDropdowns();
+  setDefaultDateTime();
+  validateAddress();
+  renderRefs();
+  recalc();
+  document.getElementById("syncStatus").textContent = "Verzió: v2026.10.0 (Motor aktív)";
 </script>
 </body>
 </html>
