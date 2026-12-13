@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kockázatfelmérő & Intézkedési Terv (v2026.13.0)</title>
+  <title>Kockázatfelmérő & Intézkedési Terv (v2026.15.0)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a8a" />
   <style>
@@ -71,7 +71,18 @@
       border-radius: 99px;
       margin-right: 6px;
     }
-    textarea {
+    .case-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .case-row label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+      white-space: nowrap;
+    }
+    input[type="text"], textarea {
       width: 100%;
       padding: 10px 10px;
       border: 1px solid #cbd5e1;
@@ -160,7 +171,7 @@
     .tag-ev { background: #f3e8ff; color: #6b21a8; }
     .actions-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
       margin-top: 16px;
     }
@@ -174,7 +185,6 @@
       text-align: center;
     }
     .btn-print { background: #1e3a8a; color: white; }
-    .btn-copy { background: #0f766e; color: white; }
     .btn-victim { background: #7e22ce; color: white; }
     .btn-reset { background: #e2e8f0; color: #334155; }
     .victim-card {
@@ -212,7 +222,7 @@
         margin-top: 2px;
         flex-shrink: 0;
       }
-      textarea {
+      input[type="text"], textarea {
         border: none;
         border-bottom: 1px dotted #000;
         border-radius: 0;
@@ -228,7 +238,7 @@
 <header>
   <div>
     <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Verzió: v2026.13.0 (Betöltés...)</div>
+    <div class="sync-bar" id="syncStatus">Verzió: v2026.15.0 (Betöltés...)</div>
   </div>
   <button class="btn-sync" type="button" onclick="syncRules()">↻ Szinkronizálás</button>
 </header>
@@ -238,6 +248,14 @@
   <div class="print-only" style="border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px;">
     <h2 style="margin:0; font-size:15pt;">HELYSZÍNI KOCKÁZATÉRTÉKELŐ ÉS INTÉZKEDÉSI ADATLAP</h2>
     <div style="font-size:9.5pt;">Hozzátartozók közötti erőszak (2009. évi LXXII. tv.) és Kapcsolati erőszak (Btk. 212/A. §) vizsgálatához</div>
+  </div>
+
+  <!-- ÜGYSZÁM -->
+  <div class="card" style="padding: 12px 16px;">
+    <div class="case-row">
+      <label for="caseId">Ügyszám:</label>
+      <input type="text" id="caseId" placeholder="pl. 14000/1234/2026.bü." />
+    </div>
   </div>
 
   <!-- 1. LÉPÉS: KOCKÁZATFELMÉRÉS -->
@@ -278,7 +296,8 @@
 
     <div class="group-title group-purple">B) Helyszíni objektív észlelések és felek állapota (Utólagos visszavonás ellen)</div>
     <label class="check-item"><span class="print-box"></span><input type="checkbox" id="victimDistressed" onchange="recalc()" /><span class="check-text">Sértetten akut félelem, sírás, remegés vagy sokkos állapot észlelhető<span class="check-sub">Fontos objektív rendőri észlelés arra az esetre, ha a sértett később fenyegetés hatására visszavonná vallomását</span></span></label>
-    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="abuserManipulative" onchange="recalc()" /><span class="check-text">Bántalmazó agresszív, fenyegető vagy feltűnően nyugodt / manipuláló fellépésű<span class="check-sub">Agresszor gyakran higgadtnak mutatkozik a rendőr előtt, miközben a sértettet állítja be zavartnak</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="abuserAggressive" onchange="recalc()" /><span class="check-text">Bántalmazó agresszív, indulatos, fenyegető vagy ellenséges fellépésű<span class="check-sub">A rendőri intézkedés alatt is fennálló feszültség, agresszió vagy fenyegető magatartás rögzítése</span></span></label>
+    <label class="check-item"><span class="print-box"></span><input type="checkbox" id="abuserManipulative" onchange="recalc()" /><span class="check-text">Bántalmazó feltűnően nyugodt, higgadt vagy manipuláló fellépésű<span class="check-sub">Az agresszor gyakran higgadtnak mutatkozik a rendőr előtt, miközben a sértettet állítja be zavartnak</span></span></label>
     <label class="check-item"><span class="print-box"></span><input type="checkbox" id="hasGunLicense" onchange="recalc()" /><span class="check-text">Bántalmazó engedéllyel tartott fegyverrel vagy szolgálati fegyverrel rendelkezik<span class="check-sub">2/2018. ORFK utasítás alapján a fegyvertartási engedély visszavonása / fegyver azonnali bevonása szükséges</span></span></label>
 
     <div class="group-title group-amber">C) Speciális helyszíni körülmények és bizonyítási szempontok</div>
@@ -313,7 +332,6 @@
 
     <div class="actions-bar no-print">
       <button class="btn btn-print" type="button" onclick="doPrint()">🖨️ Nyomtatás / Mentés PDF-be</button>
-      <button class="btn btn-copy" type="button" onclick="doCopy()">📋 Szöveg másolása (Robotzsaru)</button>
       <button class="btn btn-victim" type="button" onclick="toggleVictimCard()">📱 Sértetti tájékoztató kártya</button>
       <button class="btn btn-reset" type="button" onclick="doReset()">↺ Adatlap törlése</button>
     </div>
@@ -336,7 +354,7 @@
 
 <script>
   var currentRules = {
-    version: "2026.13.0",
+    version: "2026.15.0",
     last_updated: "2026-12-13",
     rules: {
       imt_hours: 72,
@@ -422,7 +440,7 @@
 
     var otherIds = [
       "relNarrow", "relBroad", "isRegular", "hasPhysical", "hasPsychEcon", "hasPrivateMotion",
-      "victimDistressed", "abuserManipulative", "hasGunLicense",
+      "victimDistressed", "abuserAggressive", "abuserManipulative", "hasGunLicense",
       "hasMinors", "mutualClaims", "delayedScene", "primaryAggressor", "intoxicated"
     ];
     for (var j = 0; j < otherIds.length; j++) {
@@ -462,6 +480,7 @@
     var hasPsychEcon = document.getElementById("hasPsychEcon").checked;
     var hasPrivateMotion = document.getElementById("hasPrivateMotion").checked;
     var victimDistressed = document.getElementById("victimDistressed").checked;
+    var abuserAggressive = document.getElementById("abuserAggressive").checked;
     var abuserManipulative = document.getElementById("abuserManipulative").checked;
     var hasGunLicense = document.getElementById("hasGunLicense").checked;
     var hasMinors = document.getElementById("hasMinors").checked;
@@ -475,7 +494,6 @@
     var cbDeathThreat = document.getElementById("cbDeathThreat").checked;
     var cbStalking = document.getElementById("cbStalking").checked;
 
-    // GYORS DÖNTÉSI IRÁNYTŰ (Hivatalból vs. Magánindítvány)
     var imtDecision = "Mérlegelendő a helyszíni tények alapján";
     if ((relNarrow || relBroad) && (redFlag || score >= 5 || primaryAggressor || hasPhysical)) {
       imtDecision = "IGEN – HIVATALBÓL KEZDEMÉNYEZENDŐ (" + r.imt_hours + " óra), a sértett kérése nélkül is!";
@@ -524,8 +542,8 @@
       html += '<li><strong>IMT mérlegelése:</strong> Amennyiben a tényekből hozzátartozók közötti erőszakra megalapozottan lehet következtetni, az IMT-t hivatalból kezdeményezni kell.</li>';
     }
 
-    if (redFlag || hasPhysical) {
-      html += '<li><strong>Előállítás és kényszerintézkedés:</strong> Bűncselekmény megalapozott gyanúja vagy a bántalmazás folytatásának megakadályozása érdekében a bántalmazó előállítása, ruházatának/környezetének átvizsgálása veszélyes eszközök után.</li>';
+    if (redFlag || hasPhysical || abuserAggressive) {
+      html += '<li><strong>Előállítás és kényszerintézkedés:</strong> Bűncselekmény megalapozott gyanúja, a bántalmazás folytatásának megakadályozása vagy az agresszív fellépés miatt a bántalmazó előállítása, ruházatának/környezetének átvizsgálása veszélyes eszközök után.</li>';
     }
 
     if (hasGunLicense || cbWeapon) {
@@ -538,8 +556,8 @@
     html += '</ul></div>';
 
     html += '<div class="plan-section"><h3>3. Bizonyítás és célzott nyomrögzítés (Utólagos visszavonás ellen is)</h3><ul class="plan-list">';
-    if (victimDistressed || abuserManipulative) {
-      html += '<li><span class="tag tag-ev">Objektív észlelés</span><strong>Felek viselkedésének részletes rögzítése a jelentésben:</strong> Rögzítse a sértett akut félelmét/sokkos állapotát és a bántalmazó viselkedését – ez kulcsfontosságú bizonyíték, ha a sértett később fenyegetés hatására visszavonná vallomását.</li>';
+    if (victimDistressed || abuserAggressive || abuserManipulative) {
+      html += '<li><span class="tag tag-ev">Objektív észlelés</span><strong>Felek viselkedésének részletes rögzítése a jelentésben:</strong> Rögzítse a sértett akut félelmét/sokkos állapotát és a bántalmazó viselkedését (' + (abuserAggressive ? 'agresszív/fenyegető fellépés' : '') + (abuserAggressive && abuserManipulative ? ', valamint ' : '') + (abuserManipulative ? 'feltűnően higgadt/manipuláló fellépés' : '') + ') – ez kulcsfontosságú bizonyíték, ha a sértett később visszavonná vallomását.</li>';
     }
     if (cbChoke) {
       html += '<li><span class="tag tag-ev">Fojtogatás nyomai</span><strong>Célzott fotódokumentáció és orvosi vizsgálat:</strong> Fojtogatásnál a nyakon kívül a fül mögötti terület, a szemhéjak, a kötőhártya bevérzései és a nyelési nehézség/rekedtség rögzítése is kötelező!</li>';
@@ -581,7 +599,7 @@
       })
       .then(function(data) {
         currentRules = data;
-        try { localStorage.setItem("kockazat_rules_v13", JSON.stringify(data)); } catch (e) {}
+        try { localStorage.setItem("kockazat_rules_v15", JSON.stringify(data)); } catch (e) {}
         statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
         renderRefs();
         recalc();
@@ -594,6 +612,7 @@
   function doReset() {
     var cbs = document.querySelectorAll('input[type="checkbox"]');
     for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
+    document.getElementById("caseId").value = "";
     document.getElementById("notes").value = "";
     var vc = document.getElementById("victimCard");
     if (vc) vc.style.display = "none";
@@ -606,59 +625,14 @@
     window.print();
   }
 
-  function doCopy() {
-    recalc();
-    var riskLevel = document.getElementById("riskLevelText").textContent;
-    var compass = document.getElementById("decisionCompass").textContent.trim();
-    var notes = document.getElementById("notes").value;
-
-    var checked = [];
-    var cbs = document.querySelectorAll(".risk-cb:checked");
-    for (var i = 0; i < cbs.length; i++) {
-      checked.push("- " + cbs[i].getAttribute("data-label") + " (+" + cbs[i].getAttribute("data-pts") + " p)");
-    }
-
-    var planLines = [];
-    var lis = document.querySelectorAll("#actionPlanContent li");
-    for (var j = 0; j < lis.length; j++) {
-      planLines.push("- " + lis[j].textContent.trim());
-    }
-
-    var text = [
-      "HELYSZÍNI KOCKÁZATÉRTÉKELÉS ÉS INTÉZKEDÉSI TERV (Hketv. / Btk. 212/A. §)",
-      "--------------------------------------------------",
-      "EREDMÉNY: " + riskLevel,
-      compass,
-      "",
-      "BEJELÖLT KOCKÁZATI TÉNYEZŐK:",
-      checked.length ? checked.join("\n") : "- Nincs bejelölt kockázati tétel",
-      "",
-      "HELYSZÍNI MEGJEGYZÉSEK / NYOMOK:",
-      notes ? notes : "- Nincs külön megjegyzés",
-      "",
-      "INTÉZKEDÉSI ÉS BIZONYÍTÁSI TERV:",
-      planLines.join("\n")
-    ].join("\n");
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function() {
-        alert("A teljes jelentés-kivonat a vágólapra másolva!");
-      }).catch(function() {
-        alert("Nem sikerült a másolás, használd a Nyomtatás / Mentés PDF-be gombot.");
-      });
-    } else {
-      alert("A böngésző nem támogatja az automatikus másolást, használd a Nyomtatás / Mentés PDF-be gombot.");
-    }
-  }
-
   try {
-    var saved = localStorage.getItem("kockazat_rules_v13");
+    var saved = localStorage.getItem("kockazat_rules_v15");
     if (saved) currentRules = JSON.parse(saved);
   } catch (e) {}
 
   renderRefs();
   recalc();
-  document.getElementById("syncStatus").textContent = "Verzió: v2026.13.0 (Motor aktív)";
+  document.getElementById("syncStatus").textContent = "Verzió: v2026.15.0 (Motor aktív)";
 </script>
 </body>
 </html>
