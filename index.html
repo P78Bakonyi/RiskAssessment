@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kockázatfelmérő & Intézkedési Terv (v2026.5.0)</title>
+  <title>Kockázatfelmérő & Intézkedési Terv (v2026.6.0)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a8a" />
   <style>
@@ -78,6 +78,7 @@
       font-size: 14px;
       font-family: inherit;
       background: white;
+      color: #0f172a;
     }
     .date-row {
       display: grid;
@@ -236,8 +237,6 @@
         border-bottom: 1px dotted #000;
         border-radius: 0;
         padding: 2px 0;
-        appearance: none;
-        -webkit-appearance: none;
       }
       .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 28px; break-inside: avoid; }
       .sig-line { border-top: 1px solid #000; padding-top: 4px; text-align: center; font-size: 10pt; }
@@ -249,7 +248,7 @@
 <header>
   <div>
     <h1>Helyszíni Kockázatfelmérő & Intézkedési Terv</h1>
-    <div class="sync-bar" id="syncStatus">Verzió: v2026.5.0 (Aktív)</div>
+    <div class="sync-bar" id="syncStatus">Verzió: v2026.6.0 (Működő motor)</div>
   </div>
   <button class="btn-sync" type="button" id="btnSync">↻ Szinkronizálás</button>
 </header>
@@ -273,16 +272,55 @@
     <div class="meta-block">
       <label>Intézkedés dátuma és pontos ideje (Év / Hó / Nap / Óra / Perc)</label>
       <div class="date-row">
-        <select id="selYear"></select>
-        <select id="selMonth"></select>
-        <select id="selDay"></select>
-        <select id="selHour"></select>
-        <select id="selMin"></select>
+        <select id="selYear">
+          <option value="2025">2025.</option>
+          <option value="2026" selected>2026.</option>
+          <option value="2027">2027.</option>
+          <option value="2028">2028.</option>
+          <option value="2029">2029.</option>
+          <option value="2030">2030.</option>
+        </select>
+        <select id="selMonth">
+          <option value="01">01 - Január</option>
+          <option value="02">02 - Február</option>
+          <option value="03">03 - Március</option>
+          <option value="04">04 - Április</option>
+          <option value="05">05 - Május</option>
+          <option value="06">06 - Június</option>
+          <option value="07">07 - Július</option>
+          <option value="08">08 - Augusztus</option>
+          <option value="09">09 - Szeptember</option>
+          <option value="10">10 - Október</option>
+          <option value="11">11 - November</option>
+          <option value="12" selected>12 - December</option>
+        </select>
+        <select id="selDay">
+          <option value="01">01.</option><option value="02">02.</option><option value="03">03.</option><option value="04">04.</option><option value="05">05.</option>
+          <option value="06">06.</option><option value="07">07.</option><option value="08">08.</option><option value="09">09.</option><option value="10">10.</option>
+          <option value="11">11.</option><option value="12">12.</option><option value="13" selected>13.</option><option value="14">14.</option><option value="15">15.</option>
+          <option value="16">16.</option><option value="17">17.</option><option value="18">18.</option><option value="19">19.</option><option value="20">20.</option>
+          <option value="21">21.</option><option value="22">22.</option><option value="23">23.</option><option value="24">24.</option><option value="25">25.</option>
+          <option value="26">26.</option><option value="27">27.</option><option value="28">28.</option><option value="29">29.</option><option value="30">30.</option>
+          <option value="31">31.</option>
+        </select>
+        <select id="selHour">
+          <option value="00">00 óra</option><option value="01">01 óra</option><option value="02">02 óra</option><option value="03">03 óra</option>
+          <option value="04">04 óra</option><option value="05">05 óra</option><option value="06">06 óra</option><option value="07">07 óra</option>
+          <option value="08">08 óra</option><option value="09">09 óra</option><option value="10">10 óra</option><option value="11" selected>11 óra</option>
+          <option value="12">12 óra</option><option value="13">13 óra</option><option value="14">14 óra</option><option value="15">15 óra</option>
+          <option value="16">16 óra</option><option value="17">17 óra</option><option value="18">18 óra</option><option value="19">19 óra</option>
+          <option value="20">20 óra</option><option value="21">21 óra</option><option value="22">22 óra</option><option value="23">23 óra</option>
+        </select>
+        <select id="selMin">
+          <option value="00" selected>00 perc</option><option value="05">05 perc</option><option value="10">10 perc</option><option value="15">15 perc</option>
+          <option value="20">20 perc</option><option value="25">25 perc</option><option value="30">30 perc</option><option value="35">35 perc</option>
+          <option value="40">40 perc</option><option value="45">45 perc</option><option value="50">50 perc</option><option value="55">55 perc</option>
+        </select>
       </div>
     </div>
 
     <div class="meta-block">
-      <label>Helyszín keresése térképadatbázisból (OpenStreetMap / Nominatim javaslatok):</label>
+      <label>Helyszín keresése térképadatbázisból (OpenStreetMap / Photon javaslatok):</label>
       <div class="ac-wrapper no-print">
         <input type="text" id="addrSearch" placeholder="Kezdje el írni a címet (pl. Kadarkút Petőfi utca 12)..." autocomplete="off" />
         <div class="ac-list" id="acList"></div>
@@ -399,7 +437,7 @@
 <script>
 (function() {
   var currentRules = {
-    version: "2026.5.0",
+    version: "2026.6.0",
     last_updated: "2026-12-13",
     rules: {
       imt_hours: 72,
@@ -419,60 +457,20 @@
 
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
-  function initDateDropdowns() {
+  function setNowDate() {
     var now = new Date();
-    var selYear = document.getElementById("selYear");
-    var selMonth = document.getElementById("selMonth");
-    var selDay = document.getElementById("selDay");
-    var selHour = document.getElementById("selHour");
-    var selMin = document.getElementById("selMin");
-
-    var months = ["01 - Január", "02 - Február", "03 - Március", "04 - Április", "05 - Május", "06 - Június",
-                  "07 - Július", "08 - Augusztus", "09 - Szeptember", "10 - Október", "11 - November", "12 - December"];
-
-    selYear.innerHTML = "";
-    for (var y = 2025; y <= 2030; y++) {
-      var optY = document.createElement("option");
-      optY.value = y;
-      optY.textContent = y + ".";
-      if (y === now.getFullYear()) optY.selected = true;
-      selYear.appendChild(optY);
-    }
-
-    selMonth.innerHTML = "";
-    for (var m = 0; m < 12; m++) {
-      var optM = document.createElement("option");
-      optM.value = pad2(m + 1);
-      optM.textContent = months[m];
-      if (m === now.getMonth()) optM.selected = true;
-      selMonth.appendChild(optM);
-    }
-
-    selDay.innerHTML = "";
-    for (var d = 1; d <= 31; d++) {
-      var optD = document.createElement("option");
-      optD.value = pad2(d);
-      optD.textContent = pad2(d) + ".";
-      if (d === now.getDate()) optD.selected = true;
-      selDay.appendChild(optD);
-    }
-
-    selHour.innerHTML = "";
-    for (var h = 0; h < 24; h++) {
-      var optH = document.createElement("option");
-      optH.value = pad2(h);
-      optH.textContent = pad2(h) + " óra";
-      if (h === now.getHours()) optH.selected = true;
-      selHour.appendChild(optH);
-    }
-
-    selMin.innerHTML = "";
-    for (var min = 0; min < 60; min++) {
-      var optMin = document.createElement("option");
-      optMin.value = pad2(min);
-      optMin.textContent = pad2(min) + " perc";
-      if (min === now.getMinutes()) optMin.selected = true;
-      selMin.appendChild(optMin);
+    var y = document.getElementById("selYear");
+    var m = document.getElementById("selMonth");
+    var d = document.getElementById("selDay");
+    var h = document.getElementById("selHour");
+    var min = document.getElementById("selMin");
+    if (y) y.value = String(now.getFullYear());
+    if (m) m.value = pad2(now.getMonth() + 1);
+    if (d) d.value = pad2(now.getDate());
+    if (h) h.value = pad2(now.getHours());
+    if (min) {
+      var rounded = Math.floor(now.getMinutes() / 5) * 5;
+      min.value = pad2(rounded);
     }
   }
 
@@ -525,27 +523,29 @@
         return;
       }
       searchTimer = setTimeout(function() {
-        var url = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=hu&limit=6&accept-language=hu&q=" + encodeURIComponent(q);
+        var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=6&bbox=16.1,45.7,22.9,48.6";
         fetch(url)
           .then(function(r) { return r.json(); })
-          .then(function(items) {
+          .then(function(data) {
+            var feats = (data && data.features) ? data.features : [];
             acList.innerHTML = "";
-            if (!items || !items.length) {
+            if (!feats.length) {
               acList.style.display = "none";
               return;
             }
-            for (var i = 0; i < items.length; i++) {
-              (function(item) {
-                var a = item.address || {};
-                var zip = a.postcode || "";
-                var city = a.city || a.town || a.village || a.municipality || "";
-                var street = a.road || a.pedestrian || a.suburb || "";
-                var num = a.house_number || "";
+            for (var i = 0; i < feats.length; i++) {
+              (function(feat) {
+                var p = feat.properties || {};
+                var zip = p.postcode || "";
+                var city = p.city || p.town || p.village || p.locality || "";
+                var street = p.street || p.name || "";
+                var num = p.housenumber || "";
 
                 var div = document.createElement("div");
                 div.className = "ac-item";
                 var mainLine = (zip ? zip + " " : "") + city + (street ? ", " + street : "") + (num ? " " + num : "");
-                div.innerHTML = "<strong>" + (mainLine || item.display_name) + "</strong><span>" + item.display_name + "</span>";
+                var subLine = [p.county, p.state, p.country].filter(Boolean).join(", ");
+                div.innerHTML = "<strong>" + (mainLine || street) + "</strong><span>" + subLine + "</span>";
                 div.addEventListener("click", function() {
                   if (zip) document.getElementById("addrZip").value = zip.substring(0, 4);
                   if (city) document.getElementById("addrCity").value = city;
@@ -556,14 +556,14 @@
                   validateAddress();
                 });
                 acList.appendChild(div);
-              })(items[i]);
+              })(feats[i]);
             }
             acList.style.display = "block";
           })
           .catch(function() {
             acList.style.display = "none";
           });
-      }, 350);
+      }, 300);
     });
   }
 
@@ -732,7 +732,7 @@
       })
       .then(function(data) {
         currentRules = data;
-        try { localStorage.setItem("kockazat_rules_v5", JSON.stringify(data)); } catch (e) {}
+        try { localStorage.setItem("kockazat_rules_v6", JSON.stringify(data)); } catch (e) {}
         if (statusEl) statusEl.textContent = "Jogszabályok frissítve (v" + data.version + " | " + data.last_updated + ")";
         renderRefs();
         updateAnalysis();
@@ -747,7 +747,7 @@
     for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
     var inputs = document.querySelectorAll('input[type="text"], textarea');
     for (var j = 0; j < inputs.length; j++) inputs[j].value = "";
-    initDateDropdowns();
+    setNowDate();
     validateAddress();
     updateAnalysis();
     window.scrollTo(0, 0);
@@ -836,11 +836,11 @@
   if (btnReset) btnReset.addEventListener("click", resetForm);
 
   try {
-    var saved = localStorage.getItem("kockazat_rules_v5");
+    var saved = localStorage.getItem("kockazat_rules_v6");
     if (saved) currentRules = JSON.parse(saved);
   } catch (e) {}
 
-  initDateDropdowns();
+  setNowDate();
   validateAddress();
   renderRefs();
   updateAnalysis();
