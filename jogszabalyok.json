@@ -1,6 +1,6 @@
 {
-  "version": "2026.15.0",
-  "last_updated": "2026-12-13",
+  "version": "2026.16.0",
+  "last_updated": "2026-12-14",
   "rules": {
     "imt_hours": 72,
     "court_restraining_max_days": 120,
